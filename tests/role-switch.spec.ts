@@ -82,7 +82,7 @@ test.describe('역할 전환 속도', () => {
 
       const started = Date.now();
       await switcher.getByRole('button', { name: '크리에이터 모드' }).click();
-      await expect(page.getByRole('heading', { name: '내 제안' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: '내 지원' })).toBeVisible();
       expect(Date.now() - started).toBeLessThan(1000);
       await expect(page).toHaveURL(/\/my/);
 

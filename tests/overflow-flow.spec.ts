@@ -55,7 +55,7 @@ async function expectNoHorizontalScroll(page: Page, label: string) {
 
 test.describe('전 페이지 가로 스크롤 0px', () => {
   for (const viewport of VIEWPORTS) {
-    test(`${viewport.name}에서 /, /auctions, /admin 가로 스크롤이 없다`, async ({ page }) => {
+    test(`${viewport.name}에서 /, /campaigns, /admin 가로 스크롤이 없다`, async ({ page }) => {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
 
       await page.goto('/');
@@ -63,15 +63,15 @@ test.describe('전 페이지 가로 스크롤 0px', () => {
       await expectNoHorizontalScroll(page, `${viewport.name} /`);
 
       await page.getByRole('link', { name: ACTIVE_AUCTION }).click();
-      await expect(page).toHaveURL(/\/auctions\//);
+      await expect(page).toHaveURL(/\/campaigns\//);
       await expect(page.getByRole('heading', { level: 1, name: ACTIVE_AUCTION })).toBeVisible();
-      await expectNoHorizontalScroll(page, `${viewport.name} /auctions`);
+      await expectNoHorizontalScroll(page, `${viewport.name} /campaigns`);
 
       await signIn(page, ADMIN);
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto('/admin');
       await expect(page.getByRole('heading', { name: '관리자 대시보드' })).toBeVisible();
-      await expectNoHorizontalScroll(page, `${viewport.name} /admin 역경매`);
+      await expectNoHorizontalScroll(page, `${viewport.name} /admin 캠페인`);
 
       await page.getByRole('button', { name: '정산 관리' }).click();
       await expect(page.getByText('총 결제/제안 금액')).toBeVisible();

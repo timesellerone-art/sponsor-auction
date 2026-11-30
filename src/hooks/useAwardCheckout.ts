@@ -35,10 +35,10 @@ export function useAwardCheckout() {
       if (!isUuid(auction.id) || !isUuid(bid.id)) {
         const mocked = await awardBid(auction.id, bid.id);
         if (mocked.error || !mocked.data) {
-          showToast(mocked.error ?? '낙찰하지 못했습니다.');
+          showToast(mocked.error ?? '선정하지 못했습니다.');
           return null;
         }
-        showToast('크레딧에서 예치하고 낙찰했습니다.', 'success');
+        showToast('크레딧에서 예치하고 선정했습니다.', 'success');
         window.dispatchEvent(new Event('auctions:changed'));
         return asAwarded(mocked.data, bid.id);
       }
@@ -63,28 +63,28 @@ export function useAwardCheckout() {
             ? body.neededAmount
             : campaignHoldQuote(target.bidAmount).amount;
         setChargeNeeded(needed);
-        showToast(body?.error || '크레딧이 부족합니다. 충전 후 다시 낙찰해 주세요.');
+        showToast(body?.error || '크레딧이 부족합니다. 충전 후 다시 선정해 주세요.');
         return null;
       }
 
       if (body?.data?.winnerBidId === bid.id || body?.data?.status === 'closed' || body?.data?.status === 'completed') {
         const awarded = asAwarded(body.data ?? current, bid.id);
-        showToast('크레딧에서 예치하고 낙찰했습니다.', 'success');
+        showToast('크레딧에서 예치하고 선정했습니다.', 'success');
         window.dispatchEvent(new Event('auctions:changed'));
         return awarded;
       }
 
       if (!response.ok || !body?.data) {
-        showToast(body?.error ?? '낙찰하지 못했습니다.');
+        showToast(body?.error ?? '선정하지 못했습니다.');
         return null;
       }
 
-      showToast('크레딧에서 예치하고 낙찰했습니다.', 'success');
+      showToast('크레딧에서 예치하고 선정했습니다.', 'success');
       window.dispatchEvent(new Event('auctions:changed'));
       return asAwarded(body.data, bid.id);
     } catch (error) {
       console.warn('[SponsorAuction] 크레딧 낙찰 중 예외가 발생했습니다.', error);
-      showToast('낙찰을 시작하지 못했습니다. 캠페인 상태는 그대로입니다.');
+      showToast('선정을 시작하지 못했습니다. 캠페인 상태는 그대로입니다.');
       return null;
     }
   }, []);

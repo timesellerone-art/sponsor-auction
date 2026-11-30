@@ -254,7 +254,7 @@ export function AuctionDetail({ id }: { id: string }) {
     if (!auction?.id || !bid?.id) {
       return;
     }
-    if (!requireAdvertiser('award-auth', `/auctions/${auction.id}`)) {
+    if (!requireAdvertiser('award-auth', `/campaigns/${auction.id}`)) {
       return;
     }
     if (!isOwner) {
@@ -280,7 +280,7 @@ export function AuctionDetail({ id }: { id: string }) {
   return (
     <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
       <Link
-        href="/#auctions"
+        href="/#campaigns"
         className="inline-flex w-fit items-center gap-1 text-sm font-medium text-zinc-600 hover:text-zinc-950"
       >
         <ArrowLeft className="size-4" aria-hidden />
@@ -406,7 +406,7 @@ export function AuctionDetail({ id }: { id: string }) {
                     type="button"
                     onClick={() => {
                       showToast(ACCESS_REASON['creator-auth']);
-                      router.push(loginPath('creator-auth', `/auctions/${auction.id}`));
+                      router.push(loginPath('creator-auth', `/campaigns/${auction.id}`));
                     }}
                     className="mt-2 block text-sm font-semibold text-clink-accent hover:underline"
                   >

@@ -8,6 +8,7 @@ import { CreateAuctionModal } from '@/components/CreateAuctionModal';
 import { NotificationBell } from '@/components/NotificationBell';
 import { useRoleIntent } from '@/components/RoleIntentProvider';
 import { signOut } from '@/lib/auth';
+import { CAMPAIGN_LIST_HREF, replaceLegacyCampaignHash } from '@/lib/campaign-path';
 import { cn } from '@/lib/utils';
 import { isAdmin } from '@/types/auth';
 
@@ -89,7 +90,13 @@ export function Navbar() {
         </Link>
 
         <nav className="hidden min-w-0 flex-1 items-center gap-3 md:flex lg:gap-5" aria-label="주요">
-          <Link href="/#auctions" className={navLinkClass}>
+          <Link
+            href={CAMPAIGN_LIST_HREF}
+            className={navLinkClass}
+            onClick={() => {
+              replaceLegacyCampaignHash();
+            }}
+          >
             오픈 캠페인
           </Link>
           <Link href="/timeslots" className={navLinkClass}>
@@ -182,9 +189,12 @@ export function Navbar() {
       >
         <nav className="flex w-full flex-col gap-1 px-4 py-3" aria-label="모바일">
           <Link
-            href="/#auctions"
+            href={CAMPAIGN_LIST_HREF}
             className="rounded-lg px-3 py-3 text-sm font-medium whitespace-nowrap text-stone-800 hover:bg-white"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              replaceLegacyCampaignHash();
+              setOpen(false);
+            }}
           >
             오픈 캠페인 둘러보기
           </Link>

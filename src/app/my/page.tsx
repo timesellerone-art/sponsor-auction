@@ -40,7 +40,7 @@ export default function MyPage() {
                 계정 설정
               </Link>
               <Link
-                href="/#auctions"
+                href="/#campaigns"
                 className="inline-flex h-10 items-center rounded-full border border-zinc-200 px-4 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
               >
                 오픈 캠페인 보기

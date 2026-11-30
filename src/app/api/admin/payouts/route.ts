@@ -106,8 +106,8 @@ export async function POST(request: Request) {
     if (!parsed) {
       return NextResponse.json(
         {
-          error: '정산 ID 또는 결제/경매 정보가 필요합니다.',
-          errorMessage: '정산 ID 또는 결제/경매 정보가 필요합니다.',
+          error: '정산 ID 또는 결제/캠페인 정보가 필요합니다.',
+          errorMessage: '정산 ID 또는 결제/캠페인 정보가 필요합니다.',
           fallbackMock: true,
         },
         { status: 409 },

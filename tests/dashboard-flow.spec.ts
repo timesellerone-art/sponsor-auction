@@ -18,19 +18,19 @@ test.describe('마이페이지 대시보드', () => {
     expect(consoleNoise, consoleNoise.join('\n')).toEqual([]);
   });
 
-  test('크리에이터는 selected 입찰을 낙찰/결제 완료로 본다', async ({ page }) => {
+  test('크리에이터는 selected 지원을 정산 예정으로 본다', async ({ page }) => {
     await signIn(page, CREATOR);
     await page.goto('/my');
-    await expect(page.getByRole('heading', { name: '내 제안' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '내 지원' })).toBeVisible();
     await expect(page.getByRole('link', { name: '핀테크 앱 X 스레드 체험단' }).first()).toBeVisible();
-    await expect(page.getByText('낙찰/결제 완료').first()).toBeVisible();
+    await expect(page.getByText('정산 예정').first()).toBeVisible();
   });
 
-  test('크리에이터는 pending 입찰을 진행 중인 제안에서 본다', async ({ page }) => {
+  test('크리에이터는 pending 지원을 진행 중인 지원에서 본다', async ({ page }) => {
     await signIn(page, CREATOR);
     await page.goto('/my');
-    await expect(page.getByRole('heading', { name: '진행 중인 제안' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '진행 중인 지원' })).toBeVisible();
     await expect(page.getByText('여름 무알콜 맥주 숏폼 캠페인')).toBeVisible();
-    await expect(page.getByText('제안 대기').first()).toBeVisible();
+    await expect(page.getByText('지원 대기').first()).toBeVisible();
   });
 });

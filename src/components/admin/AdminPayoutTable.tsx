@@ -535,7 +535,7 @@ export function AdminPayoutTable({
                     </dd>
                   </div>
                   <div className="min-w-0">
-                    <dt className="text-[11px] font-medium text-zinc-500">낙찰 금액</dt>
+                    <dt className="text-[11px] font-medium text-zinc-500">확정 지급액</dt>
                     <dd className="mt-0.5 break-all tabular-nums text-zinc-800">
                       {formatWon(row.supplyAmount ?? 0)}
                     </dd>
@@ -646,7 +646,7 @@ export function AdminPayoutTable({
                   <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">크리에이터</th>
                   <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">거래</th>
                   <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">처리 일시</th>
-                  <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">낙찰 금액</th>
+                  <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">확정 지급액</th>
                   <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">부가세</th>
                   <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">{WITHHOLDING_PERCENT}% 공제액</th>
                   <th className="overflow-hidden px-1 py-1.5 sm:px-2 font-medium">최종 정산액</th>

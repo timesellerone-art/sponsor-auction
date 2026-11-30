@@ -54,7 +54,7 @@ export async function POST(
     if (!admin) {
       return NextResponse.json(
         {
-          error: '크레딧 원장을 확인하지 못했습니다. 낙찰은 진행되지 않았습니다.',
+          error: '크레딧 원장을 확인하지 못했습니다. 선정은 진행되지 않았습니다.',
           errorCode: 'CREDIT_LEDGER_UNAVAILABLE',
         },
         { status: 503, headers: NO_STORE },

@@ -31,7 +31,7 @@ describe('campaign credit hold', () => {
     assert.equal(timeslotAwardReference('slot', 'bid', 'try'), 'timeslot-award:slot:bid:try');
   });
 
-  it('원장 문구는 낙찰가에서 공급가액과 부가세를 전방으로 계산한다', () => {
+  it('원장 문구는 확정 지급액에서 공급가액과 부가세를 전방으로 계산한다', () => {
     const quote = campaignHoldQuote(900_000);
     assert.equal(quote.supply, 1_035_000);
     assert.equal(quote.vat, 103_500);
@@ -43,11 +43,15 @@ describe('campaign credit hold', () => {
       amount: quote.amount,
       description: holdDescription,
     });
-    assert.match(holdLabel, /공급가액 1,035,000원\(낙찰 900,000\+수수료 135,000\)/);
+    assert.match(holdLabel, /공급가액 1,035,000원\(확정 지급액 900,000\+수수료 135,000\)/);
     assert.match(holdLabel, /부가세 103,500원/);
     assert.match(holdLabel, /총 1,138,500원/);
     assert.doesNotMatch(holdLabel, /부가세 10% 0원/);
     assert.doesNotMatch(holdLabel, /낙찰\+수수료 15%/);
+    assert.equal(
+      parseCampaignHoldBidAmount('공급가액 115000원(낙찰 100000+수수료 15000)'),
+      100_000,
+    );
 
     const oldHold = '여름 캠페인 채택: 제안 100000원 + 수수료 15000원';
     const recovered = campaignHoldLedgerLabel({
@@ -55,7 +59,7 @@ describe('campaign credit hold', () => {
       amount: 115_000,
       description: oldHold,
     });
-    assert.match(recovered, /공급가액 115,000원\(낙찰 100,000\+수수료 15,000\)/);
+    assert.match(recovered, /공급가액 115,000원\(확정 지급액 100,000\+수수료 15,000\)/);
     assert.match(recovered, /부가세 11,500원/);
     assert.doesNotMatch(recovered, /부가세 10% 0원/);
 
@@ -72,7 +76,7 @@ describe('campaign credit hold', () => {
       amount: quote.amount,
       description: holdDescription,
     });
-    assert.match(releaseFromHold, /예치 해제: 공급가액 1,035,000원\(낙찰 900,000\+수수료 135,000\)/);
+    assert.match(releaseFromHold, /예치 해제: 공급가액 1,035,000원\(확정 지급액 900,000\+수수료 135,000\)/);
     assert.match(releaseFromHold, /부가세 103,500원/);
   });
 

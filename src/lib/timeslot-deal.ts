@@ -85,5 +85,5 @@ export function timeSlotBidToBidItem(
 }
 
 export function dealDetailHref(kind: DealKind | undefined, id: string) {
-  return kind === 'timeslot' ? `/timeslots/${id}` : `/auctions/${id}`;
+  return kind === 'timeslot' ? `/timeslots/${id}` : `/campaigns/${id}`;
 }

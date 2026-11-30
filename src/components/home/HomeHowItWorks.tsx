@@ -9,6 +9,7 @@ import { LandingRoleToggle } from '@/components/home/LandingRoleToggle';
 import { useLandingAudience } from '@/components/home/LandingAudienceProvider';
 import { SHOWCASE_CREATORS } from '@/components/home/showcase';
 import { PageContainer } from '@/components/PageContainer';
+import { CAMPAIGN_LIST_HREF, scrollToCampaignList } from '@/lib/campaign-path';
 
 const cardClass =
   'min-w-0 overflow-hidden rounded-3xl bg-white/80 p-5 shadow-[0_8px_30px_rgb(0,0,0,0.04)] ring-1 ring-stone-900/5 backdrop-blur-md sm:p-6';
@@ -23,8 +24,8 @@ export function HomeHowItWorks() {
     window.dispatchEvent(new Event('create-auction:open'));
   };
 
-  const scrollToAuctions = () => {
-    document.getElementById('auctions')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scrollToCampaigns = () => {
+    scrollToCampaignList();
   };
 
   return (
@@ -76,11 +77,11 @@ export function HomeHowItWorks() {
             </motion.button>
           ) : (
             <motion.a
-              href="#auctions"
+              href={CAMPAIGN_LIST_HREF}
               whileHover={{ y: -2 }}
               onClick={(event) => {
                 event.preventDefault();
-                scrollToAuctions();
+                scrollToCampaigns();
               }}
               className="inline-flex w-full items-center justify-center whitespace-nowrap rounded-xl bg-[#EA580C] px-8 py-3.5 text-sm font-semibold text-white shadow-[0_8px_30px_rgb(234,88,12,0.22)] hover:bg-orange-600 sm:w-auto"
             >

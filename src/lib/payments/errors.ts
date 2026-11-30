@@ -20,7 +20,7 @@ const CANCEL_CODES = new Set([
 
 const HINTS: Record<string, string> = {
   USER_CANCEL: '결제창에서 취소하셨습니다. 캠페인과 제안은 그대로이며 다시 결제할 수 있습니다.',
-  PAY_PROCESS_CANCELED: '결제가 취소되었습니다. 낙찰은 진행되지 않았습니다.',
+  PAY_PROCESS_CANCELED: '결제가 취소되었습니다. 선정·결제는 진행되지 않았습니다.',
   PAY_PROCESS_ABORTED: '결제 진행이 중단되었습니다. 인증을 마치지 않거나 창을 닫으면 이 메시지가 나타납니다.',
   PAY_WINDOW_CLOSED: '결제창이 닫혀 결과를 받지 못했습니다. 다시 시도해 주세요.',
   NEED_AGREEMENT_WITH_REQUIRED_TERMS: '토스 결제 위젯의 필수 약관에 동의한 뒤 다시 결제해 주세요.',

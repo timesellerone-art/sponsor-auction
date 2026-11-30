@@ -7,7 +7,7 @@ import { formatWon } from '@/lib/utils';
 import type { AuctionItem } from '@/types/auction';
 
 export function ClosedCampaignRow({ auction }: { auction: AuctionItem }) {
-  const href = `/auctions/${auction.id}`;
+  const href = `/campaigns/${auction.id}`;
   const title = auction.title || '제목 없음';
 
   return (

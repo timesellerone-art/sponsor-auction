@@ -69,7 +69,7 @@ function formatHoldBreakdown(
 ) {
   const won = (value: number) =>
     options?.locale ? value.toLocaleString('ko-KR') : String(value);
-  return `공급가액 ${won(quote.supply)}원(낙찰 ${won(quote.bid)}+수수료 ${won(quote.fee)}) · 부가세 ${won(quote.vat)}원 · 총 ${won(quote.amount)}원`;
+  return `공급가액 ${won(quote.supply)}원(확정 지급액 ${won(quote.bid)}+수수료 ${won(quote.fee)}) · 부가세 ${won(quote.vat)}원 · 총 ${won(quote.amount)}원`;
 }
 
 export function campaignHoldDescription(input: {
@@ -85,7 +85,8 @@ export function campaignHoldDescription(input: {
 
 export function parseCampaignHoldBidAmount(description?: string | null) {
   const fromText = description ?? '';
-  const bidMatch = fromText.match(/낙찰\s*([0-9,]+)/);
+  const bidMatch =
+    fromText.match(/확정 지급액\s*([0-9,]+)/) || fromText.match(/낙찰\s*([0-9,]+)/);
   const proposalMatch = fromText.match(/제안\s*([0-9,]+)원/);
   const raw = bidMatch?.[1] ?? proposalMatch?.[1];
   if (!raw) {

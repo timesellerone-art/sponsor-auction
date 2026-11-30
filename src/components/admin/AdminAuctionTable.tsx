@@ -17,7 +17,7 @@ const STATUS_LABEL = AUCTION_STATUS_LABEL;
 const FILTERS: { id: AuctionAdminFilter; label: string }[] = [
   { id: 'all', label: '전체' },
   { id: 'active', label: '진행 중' },
-  { id: 'awarded', label: '마감/낙찰' },
+  { id: 'awarded', label: '마감/선정' },
   { id: 'ended', label: '종료/취소' },
 ];
 
@@ -217,7 +217,7 @@ export function AdminAuctionTable({
               return (
                 <li key={auction.id} className="rounded-2xl border border-zinc-200 bg-white p-3">
                   <Link
-                    href={`/auctions/${auction.id}`}
+                    href={`/campaigns/${auction.id}`}
                     title={title}
                     className="block break-words text-sm font-semibold leading-5 text-zinc-950 hover:underline"
                   >
@@ -297,7 +297,7 @@ export function AdminAuctionTable({
                   >
                     <td className="min-w-0 max-w-[120px] overflow-hidden px-1 py-1.5 align-top text-ellipsis whitespace-nowrap sm:px-2">
                       <Link
-                        href={`/auctions/${auction.id}`}
+                        href={`/campaigns/${auction.id}`}
                         title={title}
                         className="block min-w-0 max-w-[120px] truncate font-medium text-zinc-950 hover:underline"
                       >

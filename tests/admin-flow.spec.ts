@@ -37,12 +37,12 @@ test.describe('관리자 페이지 핵심 기능', () => {
     await expect(page.getByText('관리자만 접근할 수 있는 페이지입니다.')).toBeVisible();
   });
 
-  test('크리에이터는 마이페이지에서 내 제안을 본다', async ({ page }) => {
+  test('크리에이터는 마이페이지에서 내 지원을 본다', async ({ page }) => {
     await signIn(page, CREATOR);
     await page.goto('/my');
     await expect(page).toHaveURL(/\/my/);
-    await expect(page.getByRole('heading', { name: '내 제안' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '낙찰/결제 완료' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '내 지원' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '선정·정산 예정' })).toBeVisible();
   });
 
   test('관리자 로그인 후 대시보드와 통계 요약이 노출된다', async ({ page }) => {
@@ -81,7 +81,7 @@ test.describe('관리자 페이지 핵심 기능', () => {
     await expect(page.getByRole('link', { name: ACTIVE_AUCTION })).toBeVisible();
     await expect(page.getByRole('link', { name: CLOSED_AUCTION })).toHaveCount(0);
 
-    await page.getByRole('button', { name: '마감/낙찰', exact: true }).click();
+    await page.getByRole('button', { name: '마감/선정', exact: true }).click();
     await expect(page.getByRole('link', { name: CLOSED_AUCTION })).toBeVisible();
     await expect(page.getByRole('link', { name: ACTIVE_AUCTION })).toHaveCount(0);
 
@@ -170,11 +170,11 @@ test.describe('관리자 페이지 핵심 기능', () => {
     await expect(page.getByText(ACTIVE_AUCTION).first()).toBeVisible();
     await expect(page.getByRole('columnheader', { name: '제안 상태' })).toBeVisible();
     await expect(page.locator('tbody').getByText('제안/대기').first()).toBeVisible();
-    await expect(page.getByText('낙찰 / 지급 완료').first()).toBeVisible();
+    await expect(page.getByText('지급 완료').first()).toBeVisible();
 
     await page.getByRole('button', { name: '지급 완료', exact: true }).click();
     await expect(page.getByText(CLOSED_AUCTION).first()).toBeVisible();
-    await expect(page.getByText('낙찰 / 지급 완료').first()).toBeVisible();
+    await expect(page.getByText('지급 완료').first()).toBeVisible();
     await expect(page.locator('tbody').getByText('제안/대기')).toHaveCount(0);
   });
 
@@ -204,7 +204,7 @@ test.describe('관리자 페이지 핵심 기능', () => {
     await page.getByRole('button', { name: '세무 상세' }).first().click();
     const taxDialog = page.getByRole('dialog', { name: '세무 내역' });
     await expect(taxDialog).toBeVisible();
-    await expect(taxDialog.getByText('낙찰 금액')).toBeVisible();
+    await expect(taxDialog.getByText('확정 지급액')).toBeVisible();
     await expect(taxDialog.getByText('사업자 부가세(10% 별도)')).toBeVisible();
     await expect(taxDialog.getByText('개인 원천징수(3.3%)')).toBeVisible();
     await expect(taxDialog.getByText('최종 실지급액')).toBeVisible();
@@ -257,7 +257,7 @@ test.describe('관리자 페이지 핵심 기능', () => {
     await page.getByRole('button', { name: '제안 관리' }).click();
     await page.getByRole('button', { name: '지급 완료', exact: true }).click();
     await expect(page.getByText(campaign).first()).toBeVisible();
-    await expect(page.getByText('낙찰 / 지급 완료').first()).toBeVisible();
+    await expect(page.getByText('지급 완료').first()).toBeVisible();
   });
 
   test('지급 대기 대량이체 엑셀은 계좌 0과 10원 절사 금액만 담는다', async ({ page }) => {

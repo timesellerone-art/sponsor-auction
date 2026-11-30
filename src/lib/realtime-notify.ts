@@ -157,7 +157,7 @@ export async function applyRealtimeChange(change: RealtimeChange, userId: string
     }
     window.dispatchEvent(new Event('auctions:changed'));
     const meta = await auctionMeta(auctionId);
-    const href = `/auctions/${auctionId}`;
+    const href = `/campaigns/${auctionId}`;
     const status = asText(change.record.status);
     if (change.eventType === 'UPDATE' && status === 'selected' && creatorId === userId) {
       emitInApp({
@@ -248,6 +248,6 @@ export async function applyRealtimeChange(change: RealtimeChange, userId: string
     type: 'chat_message',
     title: '새 메시지',
     body: `${detail.senderName}: ${detail.body.slice(0, 80) || '채팅이 도착했습니다.'}`,
-    href: `/auctions/${auctionId}`,
+    href: `/campaigns/${auctionId}`,
   });
 }

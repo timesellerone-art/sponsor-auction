@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { AuctionDetail } from './AuctionDetail';
+import { LegacyCampaignRedirect } from '@/app/auctions/[id]/LegacyCampaignRedirect';
 
 function DetailFallback() {
   return (
@@ -11,13 +11,13 @@ function DetailFallback() {
   );
 }
 
-async function AuctionDetailLoader({
+async function AuctionLegacyRedirect({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <AuctionDetail id={id} />;
+  return <LegacyCampaignRedirect id={id} />;
 }
 
 export default function AuctionDetailPage({
@@ -25,7 +25,7 @@ export default function AuctionDetailPage({
 }: PageProps<'/auctions/[id]'>) {
   return (
     <Suspense fallback={<DetailFallback />}>
-      <AuctionDetailLoader params={params} />
+      <AuctionLegacyRedirect params={params} />
     </Suspense>
   );
 }

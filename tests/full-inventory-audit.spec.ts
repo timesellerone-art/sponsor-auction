@@ -292,7 +292,7 @@ test.describe('전수 검증 C · 크리에이터', () => {
       'true',
     );
     await page.getByRole('link', { name: /여름 무알콜 맥주/ }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
     await expect(page.getByRole('heading', { name: 'AI 에이전트 가이드' })).toBeVisible();
     await expect(page.getByText('캠페인 핵심 전략', { exact: true }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: '실시간 채팅' })).toBeVisible();
@@ -308,8 +308,7 @@ test.describe('전수 검증 C · 크리에이터', () => {
 
     await page.goto('/my');
     await expect(page.getByRole('heading', { name: '내 지원' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '진행 중인 제안' })).toBeVisible();
-    await expect(page.getByText('아직 선정되지 않아 광고주 확인을 기다리는 제안입니다.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '진행 중인 지원' })).toBeVisible();
 
     await page.goto('/inventory');
     await expect(page.getByRole('heading', { name: '크리에이터 상품 마켓플레이스' })).toBeVisible();
@@ -438,7 +437,7 @@ test.describe('전수 검증 · 4세션 동시 스모크', () => {
 
       await expect(guestPage.getByRole('tab', { name: '광고주 (브랜드)' }).first()).toBeVisible();
       await expect(advertiserPage.getByRole('heading', { name: '내 캠페인' })).toBeVisible();
-      await expect(creatorPage.getByRole('heading', { name: '내 제안' })).toBeVisible();
+      await expect(creatorPage.getByRole('heading', { name: '내 지원' })).toBeVisible();
       await expect(adminPage.getByRole('heading', { name: '관리자 대시보드' })).toBeVisible();
     } finally {
       await Promise.all([guest.close(), advertiser.close(), creator.close(), admin.close()]);

@@ -70,7 +70,7 @@ export function recoverAuctionHref(auctionId?: string | null, kind?: DealKind | 
   if (!id) {
     return '/my';
   }
-  return kind === 'timeslot' ? `/timeslots/${id}` : `/auctions/${id}`;
+  return kind === 'timeslot' ? `/timeslots/${id}` : `/campaigns/${id}`;
 }
 
 export async function prepareAwardPayment(input: {

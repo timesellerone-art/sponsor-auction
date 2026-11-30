@@ -11,7 +11,7 @@ import { isPlatformType } from '@/lib/platforms';
 import type { SponsorAuctionClient } from '@/lib/supabase';
 import type { AuctionItem, AuctionStatus } from '@/types/auction';
 
-const ORDER_NAME = '캠페인 크레딧 예치 낙찰';
+const ORDER_NAME = '캠페인 단건 에스크로 예치';
 
 export type CreditAwardResult =
   | { ok: true; data: AuctionItem; amount: number; orderId: string }
@@ -156,7 +156,7 @@ async function commitAwardedTables(
     return {
       ok: false,
       status: 500,
-      error: '캠페인 낙찰 상태를 저장하지 못했습니다. 예치는 유지됩니다.',
+      error: '캠페인 선정 상태를 저장하지 못했습니다. 예치는 유지됩니다.',
       errorCode: 'AWARD_FAILED',
     };
   }

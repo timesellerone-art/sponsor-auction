@@ -38,7 +38,7 @@ test.describe('모바일 반응형 UI', () => {
     await closeMobileNav(page);
 
     await page.getByRole('link', { name: ACTIVE_AUCTION }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
     await expect(page.getByRole('heading', { level: 1, name: ACTIVE_AUCTION })).toBeVisible();
   });
 
@@ -46,7 +46,7 @@ test.describe('모바일 반응형 UI', () => {
     await signIn(page, CREATOR);
     await page.goto('/');
     await page.getByRole('link', { name: ACTIVE_AUCTION }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
 
     const heading = page.getByRole('heading', { level: 1, name: ACTIVE_AUCTION });
     await expect(heading).toBeVisible();

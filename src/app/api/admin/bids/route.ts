@@ -20,7 +20,7 @@ export async function GET() {
     await connection();
     const actor = await getPaymentActor();
     if (!actor) {
-      return unauthorizedJson('입찰을 조회하려면 로그인해 주세요.');
+      return unauthorizedJson('지원 내역을 조회하려면 로그인해 주세요.');
     }
     if (actor.role !== 'admin') {
       return forbiddenJson('제안 목록은 관리자만 볼 수 있습니다.');

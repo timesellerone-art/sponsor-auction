@@ -26,7 +26,7 @@ import type { AuctionItem, BidItem } from '@/types/auction';
 const FILTERS: { id: BidAdminFilter; label: string }[] = [
   { id: 'all', label: '전체' },
   { id: 'pending', label: '제안/대기' },
-  { id: 'awarded', label: '낙찰/결제완료' },
+  { id: 'awarded', label: '선정/결제완료' },
   { id: 'paid', label: '지급 완료' },
   { id: 'rejected', label: '탈락/취소' },
 ];

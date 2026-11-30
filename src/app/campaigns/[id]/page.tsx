@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { redirect } from 'next/navigation';
+import { AuctionDetail } from '@/app/auctions/[id]/AuctionDetail';
 
 function DetailFallback() {
   return (
@@ -17,15 +17,12 @@ async function CampaignDetailLoader({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  redirect(`/auctions/${id}`);
-  return null;
+  return <AuctionDetail id={id} />;
 }
 
-export default function CampaignDetailAliasPage({
+export default function CampaignDetailPage({
   params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+}: PageProps<'/campaigns/[id]'>) {
   return (
     <Suspense fallback={<DetailFallback />}>
       <CampaignDetailLoader params={params} />

@@ -1,24 +1,30 @@
 'use client';
 
 import { useCallback } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/AuthProvider';
 import { showToast } from '@/components/Toast';
 import type { AccessReason } from '@/lib/access';
 import { authGuardMessage, loginPath } from '@/lib/auth-guard';
 import { hasAuthRole } from '@/types/auth';
 
+function currentPath() {
+  if (typeof window === 'undefined') {
+    return '/';
+  }
+  return `${window.location.pathname}${window.location.search}`;
+}
+
 export function useRequireAuth() {
   const router = useRouter();
-  const pathname = usePathname();
   const { user, ready, canCreateAuction, canPlaceBid } = useAuth();
 
   const redirectToLogin = useCallback(
     (reason: AccessReason, nextPath?: string) => {
       showToast(authGuardMessage(reason));
-      router.push(loginPath(reason, nextPath ?? pathname));
+      router.push(loginPath(reason, nextPath ?? currentPath()));
     },
-    [pathname, router],
+    [router],
   );
 
   const requireUser = useCallback(

@@ -10,7 +10,7 @@ import {
   uniqueCampaignTitle,
 } from './helpers';
 
-test('광고주 등록 → 크리에이터 제안 → 광고주 낙찰까지 매칭이 완료된다', async ({
+test('광고주 등록 → 크리에이터 지원 → 광고주 선정까지 매칭이 완료된다', async ({
   page,
 }) => {
   const title = uniqueCampaignTitle();
@@ -19,7 +19,7 @@ test('광고주 등록 → 크리에이터 제안 → 광고주 낙찰까지 매
   const proposal =
     '채널 톤에 맞춰 3초 훅과 제품 클로즈업을 넣은 숏폼 1편을 제작하겠습니다.';
 
-  await test.step('광고주가 역경매를 등록한다', async () => {
+  await test.step('광고주가 캠페인을 등록한다', async () => {
     await signIn(page, ADVERTISER);
     const createDialog = await openCreateAuction(page);
     await createDialog.getByLabel('제목').fill(title);
@@ -37,7 +37,7 @@ test('광고주 등록 → 크리에이터 제안 → 광고주 낙찰까지 매
     await signIn(page, CREATOR);
     await page.goto('/');
     await page.getByRole('link', { name: title }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await page.getByRole('button', { name: '캠페인 지원' }).click();
 
@@ -65,12 +65,12 @@ test('광고주 등록 → 크리에이터 제안 → 광고주 낙찰까지 매
     await expect(page.getByRole('region', { name: '알림 목록' })).toBeVisible();
   });
 
-  await test.step('광고주가 제안을 낙찰하고 매칭을 완료한다', async () => {
+  await test.step('광고주가 크리에이터를 선정하고 매칭을 완료한다', async () => {
     await signOut(page);
     await signIn(page, ADVERTISER);
     await page.goto('/');
     await page.getByRole('link', { name: title }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
     await expect(
       page.getByRole('heading', { name: '제출된 크리에이터 제안 목록' }),
@@ -79,7 +79,7 @@ test('광고주 등록 → 크리에이터 제안 → 광고주 낙찰까지 매
 
     await page.getByRole('button', { name: '크리에이터 선정' }).click();
     const confirmDialog = page.getByRole('dialog', {
-      name: '이 제안을 낙찰할까요?',
+      name: '이 크리에이터를 선정할까요?',
     });
     await expect(confirmDialog).toBeVisible();
     await confirmDialog.getByRole('button', { name: '선정하고 단건 에스크로 결제' }).click();
@@ -99,7 +99,7 @@ test('광고주 등록 → 크리에이터 제안 → 광고주 낙찰까지 매
     await expect(page.getByText('결제금액')).toBeVisible();
     await expect(page.getByRole('link', { name: '마이페이지(대시보드)로 이동' })).toBeVisible();
     await page.getByRole('link', { name: '캠페인 보기' }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
 
     await expect(
       page.getByRole('alert').filter({

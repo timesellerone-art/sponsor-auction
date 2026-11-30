@@ -15,6 +15,7 @@ import {
   type BrowseSort,
 } from '@/lib/auction-browse';
 import { getAuctions } from '@/lib/auctions';
+import { replaceLegacyCampaignHash } from '@/lib/campaign-path';
 import type { BrowseCategoryFilter } from '@/lib/campaign-presentation';
 import type { AuctionItem } from '@/types/auction';
 
@@ -26,6 +27,17 @@ export default function Home() {
   const [platform, setPlatform] = useState<BrowsePlatformFilter>('all');
   const [category, setCategory] = useState<BrowseCategoryFilter>('all');
   const [sort, setSort] = useState<BrowseSort>('newest');
+
+  useEffect(() => {
+    replaceLegacyCampaignHash();
+    const onHashChange = () => {
+      replaceLegacyCampaignHash();
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,7 +97,8 @@ export default function Home() {
         <HomeHowItWorks />
       <HomeAiPreview />
 
-      <PageContainer id="auctions" className="scroll-mt-24 flex-1 py-16 sm:py-20">
+      <section id="auctions" className="scroll-mt-24">
+      <PageContainer id="campaigns" className="scroll-mt-24 flex-1 py-16 sm:py-20">
         <div className="mb-6 flex flex-col gap-2 sm:mb-8">
           <p className="text-sm font-semibold tracking-wide text-clink-accent">오픈 캠페인</p>
           <h2 className="text-2xl font-bold tracking-[-0.03em] leading-[1.15] text-clink sm:text-4xl">
@@ -158,6 +171,7 @@ export default function Home() {
           </div>
         )}
       </PageContainer>
+      </section>
       </LandingAudienceProvider>
     </div>
   );

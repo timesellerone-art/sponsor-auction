@@ -611,7 +611,7 @@ function ProposalStatusPanel({
               href={
                 selectedDeal.kind === 'timeslot'
                   ? dealDetailHref('timeslot', selectedDeal.auction.id)
-                  : `/auctions/${selectedDeal.auction.id}#proposals`
+                  : `/campaigns/${selectedDeal.auction.id}#proposals`
               }
               className="inline-flex h-9 items-center rounded-full border border-zinc-200 bg-white px-3 text-sm font-semibold text-zinc-800 hover:bg-zinc-50"
             >

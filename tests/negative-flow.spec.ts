@@ -22,7 +22,7 @@ const BYPASS_BLOCK_MESSAGE =
 async function openBidModal(page: import('@playwright/test').Page, title: string) {
   await page.goto('/');
   await page.getByRole('link', { name: title }).click();
-  await expect(page).toHaveURL(/\/auctions\//);
+  await expect(page).toHaveURL(/\/campaigns\//);
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   const bidButton = page.getByRole('button', { name: '캠페인 지원' });
   await expect(bidButton).toBeEnabled({ timeout: 15_000 });
@@ -115,7 +115,7 @@ test.describe('입력 유효성 및 예외 시나리오', () => {
 
     await page.goto('/');
     await page.getByRole('link', { name: CLOSED_AUCTION }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
     await expect(page.getByRole('button', { name: '캠페인 지원' })).toHaveCount(0);
     await expect(page.getByText('선정된 캠페인입니다').first()).toBeVisible();
     await expect(
@@ -124,7 +124,7 @@ test.describe('입력 유효성 및 예외 시나리오', () => {
 
     await page.goto('/');
     await page.getByRole('link', { name: AWARDED_AUCTION }).click();
-    await expect(page).toHaveURL(/\/auctions\//);
+    await expect(page).toHaveURL(/\/campaigns\//);
     await expect(page.getByRole('button', { name: '캠페인 지원' })).toHaveCount(0);
     await expect(page.getByText('결제 완료된 캠페인입니다').first()).toBeVisible();
     await expect(page.getByRole('dialog', { name: '캠페인 지원' })).toHaveCount(0);

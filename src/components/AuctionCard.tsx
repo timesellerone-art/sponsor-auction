@@ -81,7 +81,7 @@ export function AuctionCard({
   const platform = auction.platform ?? 'other';
   const status = auction.status ?? 'active';
   const statusInfo = statusMeta[status] ?? statusMeta.active;
-  const href = auction.id ? `/auctions/${auction.id}` : '/#auctions';
+  const href = auction.id ? `/campaigns/${auction.id}` : '/#campaigns';
   const cover = campaignCoverUrl({
     id: auction.id ?? title,
     title,

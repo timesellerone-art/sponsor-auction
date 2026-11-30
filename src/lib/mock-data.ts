@@ -854,7 +854,7 @@ export async function awardBid(
     return ok(updated);
   } catch (error) {
     const message =
-      error instanceof Error ? error.message : '낙찰을 처리하지 못했습니다.';
+      error instanceof Error ? error.message : '선정을 처리하지 못했습니다.';
     return fail(null, message);
   }
 }

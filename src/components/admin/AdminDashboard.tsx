@@ -444,7 +444,7 @@ export function AdminDashboard({
     }
     const latest = timeslots.find((item) => item.id === slot.id) ?? slot;
     if (!canForceCloseTimeslot(latest)) {
-      showToast('낙찰된 상품은 마감할 수 없습니다. 숨김 처리를 이용해 주세요.');
+      showToast('선정된 상품은 마감할 수 없습니다. 숨김 처리를 이용해 주세요.');
       return;
     }
     const confirmed = window.confirm(

@@ -67,7 +67,7 @@ export async function finalizeConfirmedPayment(
     return {
       ok: false,
       errorCode: 'AWARD_FAILED',
-      errorMessage: '캠페인 채택을 저장하지 못했습니다. 낙찰은 진행되지 않았습니다.',
+      errorMessage: '캠페인 채택을 저장하지 못했습니다. 선정은 진행되지 않았습니다.',
       supabaseError: { message: 'auction award was not saved' },
     };
   }

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { Geist_Mono } from 'next/font/google';
 import { AccessReasonToast } from '@/components/AccessReasonToast';
 import { AuthProvider } from '@/components/AuthProvider';
+import { CampaignHashSync } from '@/components/CampaignHashSync';
 import { Navbar } from '@/components/Navbar';
 import { RealtimeNotifications } from '@/components/RealtimeNotifications';
 import { RoleIntentProvider } from '@/components/RoleIntentProvider';
@@ -43,6 +45,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <RoleIntentProvider>
             <RealtimeNotifications />
             <RoleRouteGuard>
+              <Suspense fallback={null}>
+                <CampaignHashSync />
+              </Suspense>
               <Navbar />
               <main className="flex min-h-screen w-full min-w-0 max-w-none flex-1 flex-col overflow-x-clip">
                 {children}

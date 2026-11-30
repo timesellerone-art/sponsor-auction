@@ -26,9 +26,9 @@ export function AdminPayoutTaxModal({ payout, onClose }: AdminPayoutTaxModalProp
   const taxKind = isBusiness ? '사업자' : '개인 프리랜서';
   const rows: TaxRow[] = [
     { label: '세무 구분', display: taxKind },
-    { label: '낙찰 금액', display: formatWon(amounts.bidAmount) },
+    { label: '확정 지급액', display: formatWon(amounts.bidAmount) },
     {
-      label: `광고주 공급가액(낙찰 + 수수료 ${ADVERTISER_FEE_PERCENT}%)`,
+      label: `광고주 공급가액(확정 지급액 + 수수료 ${ADVERTISER_FEE_PERCENT}%)`,
       display: formatWon(amounts.advertiserSupply),
     },
     {

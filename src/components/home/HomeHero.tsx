@@ -13,6 +13,7 @@ import { LandingRoleToggle } from '@/components/home/LandingRoleToggle';
 import { useLandingAudience } from '@/components/home/LandingAudienceProvider';
 import { getShowcaseCreator, SHORTFORM_CARDS } from '@/components/home/showcase';
 import { PageContainer } from '@/components/PageContainer';
+import { CAMPAIGN_LIST_HREF, scrollToCampaignList } from '@/lib/campaign-path';
 import { cn } from '@/lib/utils';
 
 const primaryAdvertiserClass =
@@ -34,8 +35,8 @@ export function HomeHero() {
     window.dispatchEvent(new Event('create-auction:open'));
   };
 
-  const scrollToAuctions = () => {
-    document.getElementById('auctions')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scrollToCampaigns = () => {
+    scrollToCampaignList();
   };
 
   const openCreateTimeslot = () => {
@@ -92,11 +93,11 @@ export function HomeHero() {
               ) : (
                 <>
                   <motion.a
-                    href="#auctions"
+                    href={CAMPAIGN_LIST_HREF}
                     whileHover={{ y: -2 }}
                     onClick={(event) => {
                       event.preventDefault();
-                      scrollToAuctions();
+                      scrollToCampaigns();
                     }}
                     className={primaryCreatorClass}
                   >
