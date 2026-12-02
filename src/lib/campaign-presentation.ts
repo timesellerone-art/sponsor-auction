@@ -251,7 +251,8 @@ export function closedCampaignBadge(status?: AuctionStatus) {
   if (status === 'completed' || status === 'closed' || status === 'matched') {
     return '선정 완료';
   }
-  return '최종 매칭 완료';
+  // 원본: 최종 매칭 완료
+  return '최종 제작 확정';
 }
 
 const HANGUL_JAMO = /[\u1100-\u11FF\u3131-\u318E]/;

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   campaignHoldLedgerLabel,
   creditDealKindFromDescription,
+  sanitizeLedgerDisplayText,
 } from '@/lib/campaign-credit';
 import { PAYOUT_DEAL_KIND_LABEL } from '@/lib/timeslot-deal';
 import { formatDateTime, formatWon } from '@/lib/utils';
@@ -43,7 +44,7 @@ export function CreditLedgerEntry({ row }: { row: CreditLedgerEntryRow }) {
             description: row.description,
           })
         : '';
-  const memo = row.description?.trim() || '';
+  const memo = sanitizeLedgerDisplayText(row.description?.trim() || '');
   const extraMemo = memo && memo !== breakdown ? memo : '';
   const hasDetail = Boolean(breakdown || extraMemo || row.reference_id);
 

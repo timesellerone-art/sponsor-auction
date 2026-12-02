@@ -83,7 +83,7 @@ export function useAwardCheckout() {
       window.dispatchEvent(new Event('auctions:changed'));
       return asAwarded(body.data, bid.id);
     } catch (error) {
-      console.warn('[SponsorAuction] 크레딧 낙찰 중 예외가 발생했습니다.', error);
+      console.warn('[SponsorAuction] 크레딧 선정 중 예외가 발생했습니다.', error);
       showToast('선정을 시작하지 못했습니다. 캠페인 상태는 그대로입니다.');
       return null;
     }

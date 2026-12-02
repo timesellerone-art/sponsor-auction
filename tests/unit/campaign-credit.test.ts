@@ -52,6 +52,22 @@ describe('campaign credit hold', () => {
       parseCampaignHoldBidAmount('공급가액 115000원(낙찰 100000+수수료 15000)'),
       100_000,
     );
+    assert.doesNotMatch(
+      campaignHoldLedgerLabel({
+        type: 'HOLD',
+        amount: 126_500,
+        description: '캠페인 채택: 공급가액 115000원(낙찰 100000+수수료 15000)',
+      }),
+      /낙찰/,
+    );
+    assert.equal(
+      campaignHoldLedgerLabel({
+        type: 'CHARGE',
+        amount: 1_000,
+        description: '낙찰 동기화 검증 충전',
+      }),
+      '확정 지급액 동기화 검증 충전',
+    );
 
     const oldHold = '여름 캠페인 채택: 제안 100000원 + 수수료 15000원';
     const recovered = campaignHoldLedgerLabel({

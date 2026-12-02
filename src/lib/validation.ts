@@ -41,7 +41,8 @@ export const VALIDATION = {
   selfCampaignHint: '본인이 등록한 캠페인입니다',
   duplicateBid: '이미 이 캠페인에 지원했습니다.',
   duplicateTimeslotBid: '이미 이 상품에 신청했습니다.',
-  alreadyAwarded: '이미 매칭이 완료된 캠페인입니다.',
+  // 원본: 이미 매칭이 완료된 캠페인입니다.
+  alreadyAwarded: '이미 제작 의뢰가 확정된 캠페인입니다.',
   alreadyProcessed: '이미 처리된 요청입니다.',
   actionInFlight: '이미 처리 중입니다. 잠시만 기다려 주세요.',
   blindAuctionAward: '숨김 처리된 캠페인은 선정할 수 없습니다.',

@@ -96,6 +96,10 @@ export function parseCampaignHoldBidAmount(description?: string | null) {
   return Number.isFinite(bid) && bid > 0 ? bid : null;
 }
 
+export function sanitizeLedgerDisplayText(text: string) {
+  return text.replaceAll('낙찰', '확정 지급액');
+}
+
 export function creditDealKindFromDescription(
   description?: string | null,
 ): 'campaign' | 'timeslot' | null {
@@ -118,7 +122,7 @@ export function campaignHoldLedgerLabel(input: {
   const kind =
     dealKind === 'timeslot' ? '크리에이터 상품 ' : dealKind === 'campaign' ? '오픈 캠페인 ' : '';
   if (input.type !== 'HOLD' && input.type !== 'RELEASE') {
-    return `${kind}${input.description?.trim() || ''}`.trim();
+    return `${kind}${sanitizeLedgerDisplayText(input.description?.trim() || '')}`.trim();
   }
   const prefix = input.type === 'HOLD' ? '예치' : '예치 해제';
   const bid = parseCampaignHoldBidAmount(input.description);
@@ -126,7 +130,7 @@ export function campaignHoldLedgerLabel(input: {
     const quote = campaignHoldQuote(bid);
     return `${kind}${prefix}: ${formatHoldBreakdown(quote, { locale: true })}`.trim();
   }
-  const fromText = input.description?.trim() || '';
+  const fromText = sanitizeLedgerDisplayText(input.description?.trim() || '');
   if (fromText && !/부가세\s*(?:10%\s*)?0원/.test(fromText)) {
     return fromText;
   }

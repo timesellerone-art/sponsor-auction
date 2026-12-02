@@ -233,7 +233,8 @@ function PaymentSuccessContent() {
           userId: user?.id,
           type: 'award_complete',
           title: '크리에이터 선정 완료',
-          body: `"${auction.title}" 매칭이 확정되었습니다.`,
+          // 원본: "${auction.title}" 매칭이 확정되었습니다.
+          body: `"${auction.title}" 제작 의뢰가 확정되었습니다.`,
           href: '/my',
           toast: false,
         });

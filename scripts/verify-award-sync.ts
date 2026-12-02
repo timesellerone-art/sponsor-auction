@@ -121,12 +121,12 @@ async function main() {
 
   const advertiserId = await ensureUser(client, {
     email: ADV_EMAIL,
-    name: '낙찰동기화광고주',
+    name: '선정동기화광고주',
     role: 'advertiser',
   });
   const creatorId = await ensureUser(client, {
     email: CRE_EMAIL,
-    name: '낙찰동기화크리에이터',
+    name: '선정동기화크리에이터',
     role: 'creator',
   });
 
@@ -134,7 +134,7 @@ async function main() {
     userId: advertiserId,
     amount: 1_000_000,
     referenceId: `award-sync-charge:${crypto.randomUUID()}`,
-    description: '낙찰 동기화 검증 충전',
+    description: '선정 동기화 검증 충전',
   });
   if (!charged.ok) {
     throw new Error(charged.error.message);
@@ -144,13 +144,13 @@ async function main() {
   const auction = await client
     .from('auctions')
     .insert({
-      title: '낙찰 동기화 검증 캠페인',
+      title: '선정 동기화 검증 캠페인',
       platform: 'other',
       budget: 500_000,
-      description: '낙찰 시 원장·정산·오픈목록이 함께 갱신되는지 확인하는 캠페인입니다.',
+      description: '선정 시 원장·정산·오픈목록이 함께 갱신되는지 확인하는 캠페인입니다.',
       status: 'active',
       author_id: advertiserId,
-      author_name: '낙찰동기화광고주',
+      author_name: '선정동기화광고주',
       deadline,
     })
     .select('id')
@@ -164,14 +164,14 @@ async function main() {
     .insert({
       auction_id: auction.data.id,
       creator_id: creatorId,
-      creator_name: '낙찰동기화크리에이터',
+      creator_name: '선정동기화크리에이터',
       creator_channel_url: 'https://example.com/award-sync',
       bid_amount: BID_AMOUNT,
-      proposal_text: '낙찰 동기화 검증을 위한 제안 메시지입니다.',
+      proposal_text: '선정 동기화 검증을 위한 제안 메시지입니다.',
       status: 'pending',
       bank_name: '국민은행',
       account_number: '123456789012',
-      account_holder: '낙찰동기화크리에이터',
+      account_holder: '선정동기화크리에이터',
     })
     .select('id')
     .single();

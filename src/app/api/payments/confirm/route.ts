@@ -211,7 +211,8 @@ export async function POST(request: Request) {
         auctionId,
         bidId,
         amount: parsed.amount,
-        orderName: '캠페인 매칭',
+        // 원본: 캠페인 매칭
+        orderName: '캠페인 제작 용역',
         status: 'pending',
         paymentKey: null,
         createdAt: Date.now(),

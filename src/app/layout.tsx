@@ -22,7 +22,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: 'Clink',
   description:
-    '기획부터 매칭까지, 크리에이터(개인 또는 팀) 협업의 새로운 기준. 캠페인 1건은 대표 계정과 1:1로 매칭됩니다.',
+    // 원본: 기획부터 매칭까지, 크리에이터(개인 또는 팀) 협업의 새로운 기준. 캠페인 1건은 대표 계정과 1:1로 매칭됩니다.
+    '기획부터 납품까지, 크리에이터(개인 또는 팀) 협업의 새로운 기준. 캠페인 1건은 대표 계정과 정찰제 숏폼·콘텐츠 제작 서비스로 진행됩니다.',
   icons: {
     icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
     shortcut: '/favicon.svg',

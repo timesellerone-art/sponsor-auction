@@ -242,7 +242,8 @@ function CreatorSteps() {
       <motion.article whileHover={{ y: -4 }} className={cardClass}>
         <StepHeader {...steps[1]} />
         <div className="mt-5 rounded-2xl bg-[#FFF7ED] p-4 ring-1 ring-[#EA580C]/20">
-          <p className="text-[11px] font-semibold tracking-wide text-[#EA580C]">1:1 매칭 확정</p>
+          {/* 원본: 1:1 매칭 확정 */}
+          <p className="text-[11px] font-semibold tracking-wide text-[#EA580C]">제작 용역 확정</p>
           <div className="mt-3 flex items-center gap-2">
             <CreatorAvatar
               src={matched.photo}

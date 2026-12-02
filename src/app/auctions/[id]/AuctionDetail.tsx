@@ -318,7 +318,8 @@ export function AuctionDetail({ id }: { id: string }) {
                 <span className="rounded-full bg-clink-peach px-2.5 py-1 text-xs font-semibold text-clink-accent">
                   {isAuctionClosed(auction.status) || auction.winnerBidId
                     ? '선정된 캠페인입니다'
-                    : '매칭 완료된 캠페인입니다'}
+                    // 원본: 매칭 완료된 캠페인입니다
+                    : '제작 의뢰가 확정된 캠페인입니다'}
                 </span>
               ) : null}
             </div>

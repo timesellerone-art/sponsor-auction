@@ -22,7 +22,7 @@ function auction(partial: Partial<AuctionItem>): AuctionItem {
 }
 
 describe('auction browse open filter', () => {
-  it('낙찰·매칭이 끝난 캠페인은 진행 중인 오픈 목록에서 뺀다', () => {
+  it('선정·매칭이 끝난 캠페인은 진행 중인 오픈 목록에서 뺀다', () => {
     assert.equal(isOpenForBid(auction({ status: 'active', winnerBidId: null })), true);
     assert.equal(isOpenForBid(auction({ status: 'active', winnerBidId: 'bid-1' })), false);
     assert.equal(isOpenForBid(auction({ status: 'closed', winnerBidId: 'bid-1' })), false);
@@ -32,7 +32,7 @@ describe('auction browse open filter', () => {
     const browsed = browseAuctions(
       [
         auction({ id: 'open', title: '모집 중' }),
-        auction({ id: 'awarded-active', title: '낙찰 완료', winnerBidId: 'bid-1' }),
+        auction({ id: 'awarded-active', title: '선정 완료', winnerBidId: 'bid-1' }),
         auction({ id: 'closed', title: '마감', status: 'closed', winnerBidId: 'bid-2' }),
       ],
       { query: '', platform: 'all', sort: 'newest' },

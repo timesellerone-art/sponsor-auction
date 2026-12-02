@@ -3,7 +3,8 @@ import type { CreatorPayoutStatus } from '@/types/dashboard';
 
 export const AUCTION_STATUS_LABEL: Record<AuctionStatus, string> = {
   active: '진행중',
-  matched: '매칭됨',
+  // 원본: 매칭됨
+  matched: '제작 확정',
   completed: '결제 완료',
   cancelled: '취소',
   closed: '선정 완료',

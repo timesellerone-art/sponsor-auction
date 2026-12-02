@@ -96,7 +96,7 @@ export async function prepareAwardPayment(input: {
           bidAmount: input.bid.bidAmount,
           orderName:
             input.auction.title.trim() ||
-            (input.kind === 'timeslot' ? '크리에이터 상품 결제' : '캠페인 매칭'),
+            (input.kind === 'timeslot' ? '크리에이터 상품 결제' : '캠페인 제작 용역'), // 원본: 캠페인 매칭
           customerKey: input.customerKey,
           ...publicSupabasePayload(),
         }),
