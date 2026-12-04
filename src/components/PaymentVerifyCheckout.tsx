@@ -161,7 +161,7 @@ export function PaymentVerifyCheckout() {
             따라 제한되며, 구매 확정 이후는 원칙적으로 환불 대상이 아닙니다. 환불 승인일로부터
             영업일 3~5일 이내 결제 수단 원복.{' '}
             <Link href="/refund" className="font-semibold text-clink-accent hover:underline">
-              환불·취소·에스크로 정책
+              환불·취소 정책
             </Link>
           </p>
         </div>
@@ -188,7 +188,7 @@ export function PaymentVerifyCheckout() {
           <span>
             구매 조건 확인 및{' '}
             <Link href="/refund" className="font-semibold text-clink-accent hover:underline">
-              환불·취소·에스크로 정책
+              환불·취소 정책
             </Link>
             에 동의합니다 (필수)
           </span>

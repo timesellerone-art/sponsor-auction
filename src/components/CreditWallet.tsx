@@ -365,7 +365,7 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
               />
               <span>
                 <Link href="/refund" className="underline">
-                  환불·취소·에스크로 정책
+                  환불·취소 정책
                 </Link>
                 과 구매 조건을 확인했습니다.
               </span>
