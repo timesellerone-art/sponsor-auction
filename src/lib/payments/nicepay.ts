@@ -1,8 +1,10 @@
 import { createHash } from 'crypto';
 import {
+  getNicepayCheckoutCredentials,
   getNicepayMerchantKey,
   getNicepayMid,
-  resolveNicepayMerchantKey,
+  NICEPAY_TEST_MERCHANT_KEY,
+  NICEPAY_TEST_MID,
 } from '@/lib/payments/env';
 import {
   NICEPAY_APPROVE_URL,
@@ -49,16 +51,43 @@ export function nicepayEdiDate(now = new Date()) {
     hourCycle: 'h23',
   }).formatToParts(now);
   const pick = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((part) => part.type === type)?.value ?? '';
-  return `${pick('year')}${pick('month')}${pick('day')}${pick('hour')}${pick('minute')}${pick('second')}`;
+    (parts.find((part) => part.type === type)?.value ?? '').replace(/\D/g, '');
+  const year = pick('year').padStart(4, '0');
+  const month = pick('month').padStart(2, '0');
+  const day = pick('day').padStart(2, '0');
+  let hour = pick('hour').padStart(2, '0');
+  if (hour === '24') {
+    hour = '00';
+  }
+  const minute = pick('minute').padStart(2, '0');
+  const second = pick('second').padStart(2, '0');
+  return `${year}${month}${day}${hour}${minute}${second}`;
 }
 
-export function nicepayAmt(amount: number) {
-  return String(Math.round(amount));
+export function nicepayAmt(amount: number | string) {
+  const digits = String(amount ?? '').replace(/[^\d.-]/g, '');
+  const won = Math.round(Number(digits));
+  return String(Number.isFinite(won) && won > 0 ? won : 0);
 }
 
 export function nicepaySignData(parts: string[]) {
-  return createHash('sha256').update(parts.join(''), 'utf8').digest('hex');
+  return createHash('sha256').update(parts.join(''), 'utf8').digest('hex').toLowerCase();
+}
+
+/** 웹표준 결제창 SignData = sha256(EdiDate + MID + Amt + MerchantKey) hex 소문자 */
+export function nicepayCheckoutSignData(ediDate: string, mid: string, amt: string, merchantKey: string) {
+  return nicepaySignData([ediDate, mid, amt, merchantKey]);
+}
+
+function merchantKeyForMid(mid: string) {
+  const creds = getNicepayCheckoutCredentials();
+  if (mid === creds.mid) {
+    return creds.key;
+  }
+  if (mid === NICEPAY_TEST_MID) {
+    return NICEPAY_TEST_MERCHANT_KEY;
+  }
+  return creds.key;
 }
 
 export function buildNicePayCheckout(input: {
@@ -69,8 +98,7 @@ export function buildNicePayCheckout(input: {
   returnUrl: string;
   now?: Date;
 }): NicePayCheckoutPayload {
-  const mid = getNicepayMid();
-  const { key: merchantKey, fallback } = resolveNicepayMerchantKey();
+  const { mid, key: merchantKey, fallback } = getNicepayCheckoutCredentials();
   const amt = nicepayAmt(input.amount);
   const ediDate = nicepayEdiDate(input.now);
   const goodsName = input.goodsName.trim().slice(0, 40) || '콘텐츠 제작 용역';
@@ -83,7 +111,7 @@ export function buildNicePayCheckout(input: {
     amt,
     buyerName,
     ediDate,
-    signData: nicepaySignData([mid, amt, ediDate, merchantKey]),
+    signData: nicepayCheckoutSignData(ediDate, mid, amt, merchantKey),
     returnUrl: input.returnUrl,
     payMethod: NICEPAY_PAY_METHOD,
     merchantKeyFallback: fallback,
@@ -124,15 +152,16 @@ function asRecord(value: unknown): Record<string, string> {
 
 export async function approveNicePayPayment(auth: NicePayAuthResult) {
   const ediDate = nicepayEdiDate();
-  const merchantKey = resolveNicepayMerchantKey().key;
   const mid = auth.mid || getNicepayMid();
-  const signData = nicepaySignData([auth.authToken, mid, auth.amt, ediDate, merchantKey]);
+  const amt = nicepayAmt(auth.amt);
+  const merchantKey = merchantKeyForMid(mid);
+  const signData = nicepaySignData([auth.authToken, mid, amt, ediDate, merchantKey]);
   const approveUrl = auth.nextAppUrl || NICEPAY_APPROVE_URL;
   const body = new URLSearchParams({
     TID: auth.tid,
     AuthToken: auth.authToken,
     MID: mid,
-    Amt: auth.amt,
+    Amt: amt,
     EdiDate: ediDate,
     SignData: signData,
     CharSet: 'utf-8',
@@ -157,7 +186,7 @@ export async function approveNicePayPayment(auth: NicePayAuthResult) {
     const resultMsg = (parsed.ResultMsg || parsed.resultMsg || '').trim();
     const tid = (parsed.TID || parsed.Tid || auth.tid).trim();
     const moid = (parsed.Moid || parsed.MOID || auth.moid).trim();
-    const amt = Number(parsed.Amt || auth.amt);
+    const approvedAmt = Number(parsed.Amt || amt);
     const ok =
       response.ok &&
       (resultCode === NICEPAY_CARD_APPROVE_OK || resultCode === NICEPAY_AUTH_OK);
@@ -170,7 +199,7 @@ export async function approveNicePayPayment(auth: NicePayAuthResult) {
       resultMsg: resultMsg || (ok ? '승인 완료' : '나이스페이 승인에 실패했습니다.'),
       tid,
       moid,
-      amount: Number.isInteger(amt) ? amt : Number(auth.amt),
+      amount: Number.isInteger(approvedAmt) ? approvedAmt : Number(amt),
       httpStatus: response.status,
       fallbackKey: !getNicepayMerchantKey(),
     };
@@ -185,7 +214,7 @@ export async function approveNicePayPayment(auth: NicePayAuthResult) {
       resultMsg: message,
       tid: auth.tid,
       moid: auth.moid,
-      amount: Number(auth.amt) || 0,
+      amount: Number(amt) || 0,
       httpStatus: 502,
       fallbackKey: !getNicepayMerchantKey(),
     };
@@ -203,7 +232,7 @@ async function netCancelNicePay(auth: NicePayAuthResult, ediDate: string, signDa
       TID: auth.tid,
       AuthToken: auth.authToken,
       MID: auth.mid || getNicepayMid(),
-      Amt: auth.amt,
+      Amt: nicepayAmt(auth.amt),
       EdiDate: ediDate,
       SignData: signData,
       NetCancel: '1',

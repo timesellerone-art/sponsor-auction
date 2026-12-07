@@ -16,6 +16,7 @@ declare namespace NodeJS {
     SUPABASE_WEBHOOK_SECRET?: string;
     WEBHOOK_SECRET?: string;
     NEXT_PUBLIC_NICEPAY_MID?: string;
+    NICEPAY_MID?: string;
     NICEPAY_MERCHANT_KEY?: string;
     VERCEL_ENV?: 'production' | 'preview' | 'development';
     NAVER_CLIENT_ID?: string;

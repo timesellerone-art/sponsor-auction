@@ -16,8 +16,12 @@ export function getNicepayMerchantKey() {
   return trimEnv(process.env.NICEPAY_MERCHANT_KEY);
 }
 
+export function getConfiguredNicepayMid() {
+  return trimEnv(process.env.NEXT_PUBLIC_NICEPAY_MID) || trimEnv(process.env.NICEPAY_MID);
+}
+
 export function getNicepayCheckoutCredentials() {
-  const mid = trimEnv(process.env.NEXT_PUBLIC_NICEPAY_MID);
+  const mid = getConfiguredNicepayMid();
   const key = getNicepayMerchantKey();
   if (mid && key) {
     return { mid, key, fallback: false as const };
