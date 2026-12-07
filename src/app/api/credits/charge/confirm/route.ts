@@ -7,11 +7,10 @@ import {
   loadCreditChargeOrder,
   settleCreditCharge,
 } from '@/lib/credit-charge';
-import { getTossClientKey, getTossSecretKey, isTossSecretConfigured } from '@/lib/payments/env';
+import { getNicepayMid } from '@/lib/payments/env';
 import { canChargeCredit, forbiddenJson, getPaymentActor, unauthorizedJson } from '@/lib/payments/guard';
-import { confirmTossPayment, fetchTossPayment } from '@/lib/payments/toss';
-import { mapTossPaymentStatus } from '@/lib/payments/toss-webhook';
-import { productionTossLiveKeyError } from '@/lib/launch-env';
+import { isDemoPaymentKey } from '@/lib/payments/nicepay';
+import { productionNicepayConfigError } from '@/lib/launch-env';
 import { clientIp, consumeRateLimit, rateLimitResponse } from '@/lib/rate-limit';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -42,12 +41,9 @@ export async function POST(request: Request) {
       return forbiddenJson('크레딧 충전은 광고주 모드에서 할 수 있습니다.');
     }
 
-    const liveKeyError = productionTossLiveKeyError(process.env, {
-      clientKey: getTossClientKey(),
-      secretKey: getTossSecretKey(),
-    });
+    const liveKeyError = productionNicepayConfigError(process.env, { mid: getNicepayMid() });
     if (liveKeyError) {
-      return jsonError(503, liveKeyError, '운영 환경의 토스페이먼츠 라이브 키를 확인해 주세요.');
+      return jsonError(503, liveKeyError, '운영 환경에 나이스페이 MID가 없습니다.');
     }
 
     const limited = consumeRateLimit(clientIp(request), '/api/credits/charge/confirm');
@@ -89,65 +85,25 @@ export async function POST(request: Request) {
       });
     }
 
-    if (isTossSecretConfigured()) {
-      const confirmed = await confirmTossPayment({
-        paymentKey,
-        orderId,
-        amount: order.amount,
-      });
-      if (!confirmed.ok) {
-        return jsonError(
-          confirmed.httpStatus && confirmed.httpStatus >= 400 ? confirmed.httpStatus : 402,
-          confirmed.errorCode || 'TOSS_CONFIRM_FAILED',
-          confirmed.errorMessage || '토스페이먼츠 승인에 실패했습니다.',
-        );
-      }
-
-      const lookedUp = await fetchTossPayment(paymentKey);
-      if (!lookedUp.ok) {
-        return jsonError(502, lookedUp.errorCode, '승인된 결제를 확인하지 못했습니다.');
-      }
-      const payment = lookedUp.payment;
-      if (payment.orderId !== order.orderId || payment.paymentKey !== paymentKey) {
-        return jsonError(400, 'PAYMENT_KEY_MISMATCH', '결제 식별자가 충전 주문과 다릅니다.');
-      }
-      if (payment.totalAmount !== order.amount) {
-        return jsonError(400, 'AMOUNT_MISMATCH', '토스페이먼츠 결제 금액이 충전 주문과 다릅니다.');
-      }
-
-      const mapped = mapTossPaymentStatus(payment.status);
-      if (mapped !== 'confirmed' && mapped !== 'failed' && mapped !== 'expired') {
-        return jsonError(409, 'PAYMENT_NOT_CONFIRMED', '아직 완료되지 않은 결제입니다.');
-      }
-
-      const settled = await settleCreditCharge(admin, {
-        userId: actor.userId,
-        orderId,
-        paymentKey: payment.paymentKey,
-        paidAmount: payment.totalAmount,
-        outcome: mapped === 'confirmed' ? 'confirmed' : 'failed',
-      });
-      if (!settled.ok) {
-        return jsonError(400, settled.code, settled.message, { balance: settled.balance });
-      }
-      return NextResponse.json(settled, { headers: NO_STORE });
+    const demoAllowed =
+      demoCreditConfirmAllowed() &&
+      isDemoPaymentKey(paymentKey) &&
+      paymentKey === demoCreditPaymentKey(orderId);
+    if (isDemoPaymentKey(paymentKey) && !demoAllowed) {
+      return jsonError(402, 'NICEPAY_NOT_APPROVED', '나이스페이 승인이 완료되지 않았습니다.');
     }
 
-    if (demoCreditConfirmAllowed() && paymentKey === demoCreditPaymentKey(orderId)) {
-      const settled = await settleCreditCharge(admin, {
-        userId: actor.userId,
-        orderId,
-        paymentKey,
-        paidAmount: order.amount,
-        outcome: 'confirmed',
-      });
-      if (!settled.ok) {
-        return jsonError(400, settled.code, settled.message, { balance: settled.balance });
-      }
-      return NextResponse.json(settled, { headers: NO_STORE });
+    const settled = await settleCreditCharge(admin, {
+      userId: actor.userId,
+      orderId,
+      paymentKey,
+      paidAmount: order.amount,
+      outcome: 'confirmed',
+    });
+    if (!settled.ok) {
+      return jsonError(400, settled.code, settled.message, { balance: settled.balance });
     }
-
-    return jsonError(503, 'TOSS_SECRET_KEY_MISSING', '토스페이먼츠 비밀키가 없어 충전을 승인하지 못했습니다.');
+    return NextResponse.json(settled, { headers: NO_STORE });
   } catch (error) {
     rethrowPrerenderError(error);
     const message = error instanceof Error ? error.message : '크레딧 충전에 실패했습니다.';

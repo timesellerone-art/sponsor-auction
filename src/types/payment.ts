@@ -28,6 +28,19 @@ export type PreparePaymentInput = {
   supabaseAnonKey?: string;
 };
 
+export type NicePayCheckoutPayload = {
+  mid: string;
+  moid: string;
+  goodsName: string;
+  amt: string;
+  buyerName: string;
+  ediDate: string;
+  signData: string;
+  returnUrl: string;
+  payMethod: 'CARD';
+  merchantKeyFallback: boolean;
+};
+
 export type PreparePaymentResult = {
   orderId: string;
   amount: number;
@@ -41,6 +54,7 @@ export type PreparePaymentResult = {
   kind?: 'campaign' | 'timeslot';
   dealTitle?: string;
   counterpartyName?: string;
+  nicepay?: NicePayCheckoutPayload;
 };
 
 export type ConfirmPaymentInput = {

@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { BusinessStatusNotice } from '@/components/BusinessStatusNotice';
 import { CreditLedgerEntry } from '@/components/CreditLedgerEntry';
+import { NicePayForm, startNicePay } from '@/components/NicePayForm';
 import { authRequestInit } from '@/lib/auth-request';
 import {
   CREDIT_CHARGE_AMOUNTS,
@@ -15,12 +16,11 @@ import {
   isCreditChargeAmount,
   type CreditChargeAmount,
 } from '@/lib/credit-charge-shared';
-import { describeTossKeyKind, getTossClientKey } from '@/lib/payments/env';
 import { formatPaymentError, parsePaymentError } from '@/lib/payments/errors';
 import { REFUND_REQUIRED } from '@/lib/legal';
 import { isProductionClinkHost } from '@/lib/site-origin';
 import { cn, formatWon } from '@/lib/utils';
-import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
+import type { NicePayCheckoutPayload } from '@/types/payment';
 
 type CreditTx = {
   id: string;
@@ -39,6 +39,7 @@ type Checkout = {
   customerKey: string;
   clientKey: string | null;
   demo: boolean;
+  nicepay?: NicePayCheckoutPayload;
 };
 
 function asChargeAmount(value: unknown) {
@@ -49,7 +50,6 @@ function asChargeAmount(value: unknown) {
 export function CreditWallet({ canCharge }: { canCharge: boolean }) {
   const router = useRouter();
   const titleId = useId();
-  const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
   const loadRef = useRef<() => Promise<void>>(async () => {});
   const [balance, setBalance] = useState<number | null>(null);
   const [transactions, setTransactions] = useState<CreditTx[]>([]);
@@ -127,47 +127,17 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
 
   useEffect(() => {
     if (!checkout) {
-      widgetsRef.current = null;
+      setReady(false);
       return;
     }
-    let cancelled = false;
-    const boot = async () => {
-      setReady(false);
-      setPayError(null);
-      const clientKey = checkout.clientKey?.trim() || getTossClientKey() || '';
-      const liveHost = isProductionClinkHost(window.location.hostname);
-      if (liveHost && (!clientKey || describeTossKeyKind(clientKey).kind === 'test')) {
-        setPayError('운영 환경에서는 토스페이먼츠 라이브 키가 필요합니다.');
-        setReady(true);
-        return;
-      }
-      if (!clientKey) {
-        setReady(true);
-        return;
-      }
-      try {
-        const { loadTossPayments } = await import('@tosspayments/tosspayments-sdk');
-        const tossPayments = await loadTossPayments(clientKey);
-        const widgets = tossPayments.widgets({ customerKey: checkout.customerKey });
-        await widgets.setAmount({ currency: 'KRW', value: checkout.amount });
-        await Promise.all([
-          widgets.renderPaymentMethods({ selector: '#credit-toss-method', variantKey: 'DEFAULT' }),
-          widgets.renderAgreement({ selector: '#credit-toss-agreement', variantKey: 'AGREEMENT' }),
-        ]);
-        if (!cancelled) {
-          widgetsRef.current = widgets;
-          setReady(true);
-        }
-      } catch (reason) {
-        if (!cancelled) {
-          setPayError(reason instanceof Error ? reason.message : '결제창을 불러오지 못했습니다.');
-          setReady(true);
-        }
-      }
+    setReady(Boolean(checkout.nicepay) || checkout.demo);
+    setPayError(null);
+    const onClosePay = () => {
+      setPaying(false);
     };
-    void boot();
+    window.addEventListener('nicepay:close', onClosePay);
     return () => {
-      cancelled = true;
+      window.removeEventListener('nicepay:close', onClosePay);
     };
   }, [checkout]);
 
@@ -202,6 +172,7 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
         customerKey: body.customerKey,
         clientKey: body.clientKey,
         demo: Boolean(body.demo),
+        nicepay: body.nicepay,
       });
       setAgreed(false);
     } catch (reason) {
@@ -212,7 +183,6 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
   };
 
   const closeCheckout = () => {
-    widgetsRef.current = null;
     setPaying(false);
     setReady(false);
     setPayError(null);
@@ -229,20 +199,14 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
     }
     setPaying(true);
     setPayError(null);
-    const successUrl = `${window.location.origin}/my/credits/success`;
-    const failUrl = `${window.location.origin}/my/credits/fail`;
     try {
-      if (widgetsRef.current) {
-        await widgetsRef.current.requestPayment({
-          orderId: checkout.orderId,
-          orderName: checkout.orderName,
-          successUrl,
-          failUrl,
-        });
+      if (checkout.nicepay) {
+        await startNicePay('nicepay-credit-form');
         return;
       }
       if (isProductionClinkHost(window.location.hostname) || !checkout.demo) {
-        setPayError('토스페이먼츠 결제창을 열 수 없습니다. 클라이언트 키를 확인해 주세요.');
+        setPayError('나이스페이 결제창을 열 수 없습니다. MID와 상점키를 확인해 주세요.');
+        setPaying(false);
         return;
       }
       const params = new URLSearchParams({
@@ -254,7 +218,6 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
     } catch (reason) {
       const info = parsePaymentError(reason);
       setPayError(formatPaymentError(info));
-    } finally {
       setPaying(false);
     }
   };
@@ -304,8 +267,8 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
           </>
         ) : (
           <p className="mt-5 text-sm leading-6 text-zinc-500">
-            선불 크레딧 충전은 제공하지 않습니다. 캠페인·상품 대금은 토스페이먼츠 단건 에스크로로
-            결제됩니다.
+            선불 크레딧 충전은 제공하지 않습니다. 캠페인·상품 대금은 나이스페이 신용카드 단건
+            결제로 진행됩니다.
           </p>
         )}
         {error ? (
@@ -354,8 +317,10 @@ export function CreditWallet({ canCharge }: { canCharge: boolean }) {
               {checkout.orderName} · {formatWon(checkout.amount)}
             </p>
             <p className="mt-1 text-xs text-zinc-400">주문 {checkout.orderId}</p>
-            <div id="credit-toss-method" className="mt-4 min-h-16" />
-            <div id="credit-toss-agreement" />
+            {checkout.nicepay ? <NicePayForm checkout={checkout.nicepay} formId="nicepay-credit-form" /> : null}
+            <p className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
+              결제하기를 누르면 나이스페이 신용카드 결제창이 열립니다.
+            </p>
             <label className="mt-4 flex items-start gap-2 text-sm text-zinc-700">
               <input
                 type="checkbox"

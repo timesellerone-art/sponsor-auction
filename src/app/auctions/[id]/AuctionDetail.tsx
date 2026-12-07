@@ -269,7 +269,7 @@ export function AuctionDetail({ id }: { id: string }) {
     await runAward(bid.id, async () => {
       const prepared = await prepareAwardPayment({ auction, bid, kind: 'campaign' });
       if (prepared.error || !prepared.data) {
-        showToast(prepared.error || '토스페이먼츠 단건 에스크로 결제를 준비하지 못했습니다.');
+        showToast(prepared.error || '나이스페이 단건 결제를 준비하지 못했습니다.');
         return;
       }
       setCheckout(prepared.data);

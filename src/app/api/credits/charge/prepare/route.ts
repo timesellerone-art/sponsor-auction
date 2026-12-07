@@ -2,14 +2,16 @@ import { rethrowPrerenderError } from '@/lib/prerender-error';
 import { connection } from 'next/server';
 import { NextResponse } from 'next/server';
 import { createCreditChargeOrder, CREDIT_CHARGE_ORDER_NAME, isCreditChargeAmount } from '@/lib/credit-charge';
-import { productionTossLiveKeyError } from '@/lib/launch-env';
-import { getTossClientKey, getTossSecretKey, isTossClientConfigured } from '@/lib/payments/env';
+import { productionNicepayConfigError } from '@/lib/launch-env';
+import { getNicepayMid } from '@/lib/payments/env';
+import { buildNicePayCheckout } from '@/lib/payments/nicepay';
 import { canChargeCredit, forbiddenJson, getPaymentActor, unauthorizedJson } from '@/lib/payments/guard';
 import { sanitizeCustomerKey } from '@/lib/payments/intent';
 import { clientIp, consumeRateLimit, rateLimitResponse } from '@/lib/rate-limit';
 import { businessActionBlock } from '@/lib/business-registration';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isSchemaMismatch } from '@/lib/supabase/errors';
+import { requestAppOrigin } from '@/lib/site-origin';
 
 
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate' } as const;
@@ -30,17 +32,11 @@ export async function POST(request: Request) {
       return forbiddenJson('크레딧 충전은 광고주 모드에서 할 수 있습니다.');
     }
 
-    const liveKeyError = productionTossLiveKeyError(process.env, {
-      clientKey: getTossClientKey(),
-      secretKey: getTossSecretKey(),
-    });
+    const liveKeyError = productionNicepayConfigError(process.env, { mid: getNicepayMid() });
     if (liveKeyError) {
       return NextResponse.json(
         {
-          error:
-            liveKeyError === 'TOSS_TEST_KEY_IN_PRODUCTION'
-              ? '운영 환경에는 토스페이먼츠 live_ 키를 등록해야 합니다.'
-              : '운영 환경에 토스페이먼츠 라이브 키가 없습니다.',
+          error: '운영 환경에 나이스페이 MID가 없습니다. Vercel Production 환경 변수를 확인해 주세요.',
           errorCode: liveKeyError,
         },
         { status: 503, headers: NO_STORE },
@@ -97,14 +93,23 @@ export async function POST(request: Request) {
       );
     }
 
+    const nicepay = buildNicePayCheckout({
+      orderId: created.order.orderId,
+      amount: Number(created.order.amount),
+      goodsName: CREDIT_CHARGE_ORDER_NAME,
+      buyerName: '광고주',
+      returnUrl: `${requestAppOrigin(request)}/api/payments/nicepay/return`,
+    });
+
     return NextResponse.json(
       {
         orderId: created.order.orderId,
         amount: Number(created.order.amount),
         orderName: CREDIT_CHARGE_ORDER_NAME,
         customerKey: sanitizeCustomerKey(actor.userId),
-        clientKey: getTossClientKey() || null,
-        demo: !isTossClientConfigured() && process.env.VERCEL_ENV !== 'production',
+        clientKey: nicepay.mid,
+        demo: nicepay.merchantKeyFallback,
+        nicepay,
       },
       { headers: NO_STORE },
     );

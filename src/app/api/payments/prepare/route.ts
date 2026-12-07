@@ -9,8 +9,10 @@ import {
 import { advertiserChargeMatchesBid, advertiserTotalCharge } from '@/lib/fees';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { isUuid } from '@/lib/uuid';
-import { productionTossLiveKeyError } from '@/lib/launch-env';
-import { getTossClientKey, getTossSecretKey, isTossClientConfigured } from '@/lib/payments/env';
+import { productionNicepayConfigError } from '@/lib/launch-env';
+import { getNicepayMid } from '@/lib/payments/env';
+import { buildNicePayCheckout } from '@/lib/payments/nicepay';
+import { requestAppOrigin } from '@/lib/site-origin';
 import {
   PAYMENT_INTENT_COOKIE,
   PAYMENT_INTENT_TTL_MS,
@@ -73,17 +75,11 @@ export async function POST(request: Request) {
       return forbiddenJson('결제 준비는 광고주 계정만 할 수 있습니다.');
     }
 
-    const liveKeyError = productionTossLiveKeyError(process.env, {
-      clientKey: getTossClientKey(),
-      secretKey: getTossSecretKey(),
-    });
+    const liveKeyError = productionNicepayConfigError(process.env, { mid: getNicepayMid() });
     if (liveKeyError) {
       return NextResponse.json(
         {
-          error:
-            liveKeyError === 'TOSS_TEST_KEY_IN_PRODUCTION'
-              ? '운영 환경에는 토스페이먼츠 live_ 키를 등록해야 합니다. test_ 키로는 실결제를 진행할 수 없습니다.'
-              : '운영 환경에 토스페이먼츠 라이브 키가 없습니다. Vercel Production 환경 변수를 확인해 주세요.',
+          error: '운영 환경에 나이스페이 MID가 없습니다. Vercel Production 환경 변수를 확인해 주세요.',
           errorCode: liveKeyError,
         },
         { status: 503 },
@@ -202,16 +198,24 @@ export async function POST(request: Request) {
       }
     }
 
+    const nicepay = buildNicePayCheckout({
+      orderId: intent.orderId,
+      amount: intent.amount,
+      goodsName: intent.orderName,
+      buyerName: '광고주',
+      returnUrl: `${requestAppOrigin(request)}/api/payments/nicepay/return`,
+    });
     const result: PreparePaymentResult = {
       orderId: intent.orderId,
       amount: intent.amount,
       bidAmount: intent.bidAmount,
       orderName: intent.orderName,
       customerKey: sanitizeCustomerKey(parsed.customerKey),
-      clientKey: getTossClientKey() || null,
-      demo: !isTossClientConfigured(),
+      clientKey: nicepay.mid,
+      demo: nicepay.merchantKeyFallback,
       auctionId: intent.auctionId,
       bidId: intent.bidId,
+      nicepay,
     };
 
     const response = NextResponse.json(result);

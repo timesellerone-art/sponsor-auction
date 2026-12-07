@@ -1,17 +1,15 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { Loader2, X } from 'lucide-react';
 import { EscrowNotice } from '@/components/EscrowNotice';
 import { FeeBreakdownCard } from '@/components/fee/FeeBreakdownCard';
+import { NicePayForm, startNicePay } from '@/components/NicePayForm';
 import { showToast } from '@/components/Toast';
 import { REFUND_REQUIRED } from '@/lib/legal';
 import { rememberCheckoutContext } from '@/lib/payments/client';
-import { isProductionClinkHost } from '@/lib/site-origin';
-import { describeTossKeyKind, getTossClientKey } from '@/lib/payments/env';
 import {
   formatPaymentError,
   formatPaymentToast,
@@ -20,8 +18,7 @@ import {
   type PaymentErrorInfo,
 } from '@/lib/payments/errors';
 import { cn } from '@/lib/utils';
-import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
-import type { PaymentMethod, PreparePaymentResult } from '@/types/payment';
+import type { PreparePaymentResult } from '@/types/payment';
 
 type PaymentCheckoutModalProps = {
   open: boolean;
@@ -29,28 +26,14 @@ type PaymentCheckoutModalProps = {
   onClose: () => void;
 };
 
-const METHOD_OPTIONS: { value: PaymentMethod; label: string; hint: string }[] = [
-  { value: 'CARD', label: '신용·체크카드', hint: '국내 카드' },
-  { value: 'TRANSFER', label: '계좌이체', hint: '퀵계좌이체' },
-  { value: 'EASY_PAY', label: '간편결제', hint: '토스페이 등' },
-];
-
-function resolveClientKey(checkout: PreparePaymentResult | null) {
-  return checkout?.clientKey?.trim() || getTossClientKey() || '';
-}
-
 export function PaymentCheckoutModal({
   open,
   checkout,
   onClose,
 }: PaymentCheckoutModalProps) {
-  const router = useRouter();
   const titleId = useId();
-  const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [method, setMethod] = useState<PaymentMethod>('CARD');
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [payError, setPayError] = useState<PaymentErrorInfo | null>(null);
   const [agreeRefund, setAgreeRefund] = useState(false);
   const [refundError, setRefundError] = useState<string | null>(null);
@@ -67,98 +50,23 @@ export function PaymentCheckoutModal({
         onClose();
       }
     };
+    const onClosePay = () => {
+      setBusy(false);
+    };
     document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('nicepay:close', onClosePay);
+    setReady(Boolean(checkout?.nicepay));
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('nicepay:close', onClosePay);
     };
-  }, [busy, onClose, open]);
-
-  useEffect(() => {
-    if (!open || !checkout) {
-      widgetsRef.current = null;
-      return;
-    }
-
-    let cancelled = false;
-
-    const boot = async () => {
-      setReady(false);
-      setLoadError(null);
-
-      const clientKey = resolveClientKey(checkout);
-      const liveHost = isProductionClinkHost(window.location.hostname);
-      if (liveHost && (!clientKey || describeTossKeyKind(clientKey).kind === 'test')) {
-        setLoadError(
-          '운영 환경에서는 토스페이먼츠 라이브 키가 필요합니다. 데모 결제는 사용할 수 없습니다.',
-        );
-        setReady(true);
-        return;
-      }
-      if (!clientKey) {
-        setReady(true);
-        return;
-      }
-
-      try {
-        const { loadTossPayments } = await import('@tosspayments/tosspayments-sdk');
-        const tossPayments = await loadTossPayments(clientKey);
-        const widgets = tossPayments.widgets({ customerKey: checkout.customerKey });
-        await widgets.setAmount({ currency: 'KRW', value: checkout.amount });
-        await Promise.all([
-          widgets.renderPaymentMethods({
-            selector: '#toss-payment-method',
-            variantKey: 'DEFAULT',
-          }),
-          widgets.renderAgreement({
-            selector: '#toss-agreement',
-            variantKey: 'AGREEMENT',
-          }),
-        ]);
-        if (cancelled) {
-          return;
-        }
-        widgetsRef.current = widgets;
-        setReady(true);
-      } catch (error) {
-        const info = parsePaymentError(error);
-        console.error('[SponsorAuction] 토스페이먼츠 위젯 로딩에 실패했습니다.', {
-          errorCode: info.code,
-          errorMessage: info.message,
-          error,
-        });
-        if (!cancelled) {
-          setLoadError(
-            liveHost
-              ? `${formatPaymentError(info)} 결제 수단을 불러오지 못했습니다. 운영 환경에서는 데모 결제를 사용할 수 없습니다.`
-              : `${formatPaymentError(info)} 결제 수단을 불러오지 못했습니다. 데모 결제로 진행할 수 있습니다.`,
-          );
-          setReady(true);
-        }
-      }
-    };
-
-    void boot();
-    return () => {
-      cancelled = true;
-    };
-  }, [checkout, open]);
+  }, [busy, checkout?.nicepay, onClose, open]);
 
   if (!open || !checkout || typeof document === 'undefined') {
     return null;
   }
 
-  const checkoutQuery = new URLSearchParams({
-    auctionId: checkout.auctionId,
-    bidId: checkout.bidId,
-  });
-  const successUrl = `${window.location.origin}/payments/success?${checkoutQuery.toString()}`;
-  const failUrl = `${window.location.origin}/payments/fail?${checkoutQuery.toString()}`;
-  const clientKey = resolveClientKey(checkout);
-  const liveHost = isProductionClinkHost(window.location.hostname);
-  const isDemoCheckout = !clientKey && !liveHost;
-  const blockTestOnLive = liveHost && describeTossKeyKind(clientKey).kind === 'test';
-  const useToss = ready && Boolean(clientKey) && !loadError && !blockTestOnLive;
   const bidAmount = checkout.bidAmount && checkout.bidAmount > 0 ? checkout.bidAmount : 0;
 
   const handlePay = async () => {
@@ -182,6 +90,16 @@ export function PaymentCheckoutModal({
       return;
     }
 
+    if (!checkout.nicepay) {
+      const info = parsePaymentError({
+        code: 'NICEPAY_CHECKOUT_MISSING',
+        message: '나이스페이 결제 정보를 준비하지 못했습니다.',
+      });
+      setPayError(info);
+      showToast(formatPaymentToast(info).text, 'error', 9000);
+      return;
+    }
+
     setBusy(true);
     setPayError(null);
     rememberCheckoutContext({
@@ -192,37 +110,7 @@ export function PaymentCheckoutModal({
       kind: checkout.kind,
     });
     try {
-      if (useToss && widgetsRef.current) {
-        await widgetsRef.current.requestPayment({
-          orderId: checkout.orderId,
-          orderName: checkout.orderName,
-          successUrl,
-          failUrl,
-        });
-        return;
-      }
-
-      if (liveHost) {
-        const info = parsePaymentError({
-          code: 'TOSS_LIVE_KEY_MISSING',
-          message: '운영 환경에서는 데모 결제를 사용할 수 없습니다.',
-        });
-        setPayError(info);
-        showToast(formatPaymentToast(info).text, 'error', 9000);
-        setBusy(false);
-        return;
-      }
-
-      const paymentKey = `demo_${checkout.orderId}`;
-      const params = new URLSearchParams({
-        paymentKey,
-        orderId: checkout.orderId,
-        amount: String(checkout.amount),
-        method,
-        auctionId: checkout.auctionId,
-        bidId: checkout.bidId,
-      });
-      router.push(`/payments/success?${params.toString()}`);
+      await startNicePay();
     } catch (error) {
       const info = parsePaymentError(error);
       const feedback = formatPaymentToast(info);
@@ -265,6 +153,7 @@ export function PaymentCheckoutModal({
         className="relative my-auto flex max-h-[85vh] w-full max-w-lg min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
         onClick={(event) => event.stopPropagation()}
       >
+        {checkout.nicepay ? <NicePayForm checkout={checkout.nicepay} /> : null}
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-zinc-200 px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-zinc-950">
@@ -294,7 +183,7 @@ export function PaymentCheckoutModal({
             counterpartyName={checkout.counterpartyName}
           />
           <p className="text-xs text-zinc-500">
-            사전 확정된 단건 용역 대금(공급가액 + 수수료 + 부가세)을 토스페이먼츠 에스크로로
+            사전 확정된 단건 용역 대금(공급가액 + 수수료 + 부가세)을 나이스페이 신용카드 결제로
             예치합니다. 결제 완료 후에만 계약이 확정됩니다.
           </p>
           <EscrowNotice />
@@ -317,53 +206,9 @@ export function PaymentCheckoutModal({
             </div>
           ) : null}
 
-          {liveHost && loadError ? (
-            <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950" role="alert">
-              {loadError}
-            </p>
-          ) : isDemoCheckout || loadError ? (
-            <fieldset className="min-w-0">
-              <legend className="text-sm font-medium text-zinc-800">결제 수단</legend>
-              {loadError ? (
-                <p className="mt-1 text-xs text-amber-700">{loadError}</p>
-              ) : (
-                <p className="mt-1 text-xs text-zinc-500">
-                  토스페이먼츠 키가 없어 데모 결제로 진행합니다.
-                </p>
-              )}
-              <div className="mt-3 flex flex-col gap-2">
-                {METHOD_OPTIONS.map((option) => (
-                  <label
-                    key={option.value}
-                    className={cn(
-                      'flex cursor-pointer items-center justify-between rounded-xl border px-3 py-3 text-sm',
-                      method === option.value
-                        ? 'border-clink-accent bg-clink-peach'
-                        : 'border-zinc-200 bg-white',
-                    )}
-                  >
-                    <span>
-                      <span className="font-semibold text-zinc-950">{option.label}</span>
-                      <span className="mt-0.5 block text-xs text-zinc-500">{option.hint}</span>
-                    </span>
-                    <input
-                      type="radio"
-                      name="payment-method"
-                      value={option.value}
-                      checked={method === option.value}
-                      onChange={() => setMethod(option.value)}
-                      className="size-4 accent-clink"
-                    />
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ) : (
-            <>
-              <div id="toss-payment-method" className="min-h-40 min-w-0" />
-              <div id="toss-agreement" className="min-w-0" />
-            </>
-          )}
+          <p className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
+            결제하기를 누르면 나이스페이 신용카드 결제창이 열립니다.
+          </p>
 
           <label className="flex items-start gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-sm text-zinc-800">
             <input
@@ -409,7 +254,7 @@ export function PaymentCheckoutModal({
           </button>
           <button
             type="button"
-            disabled={busy || !ready || !agreeRefund || (liveHost && !useToss)}
+            disabled={busy || !ready || !agreeRefund || !checkout.nicepay}
             onClick={() => {
               void handlePay();
             }}

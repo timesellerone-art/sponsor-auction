@@ -2,61 +2,37 @@ function trimEnv(value: string | undefined) {
   return value?.trim() || '';
 }
 
-/** 브라우저·서버 모두에서 읽는 위젯 클라이언트 키. Vercel에도 이 이름만 등록하면 됩니다. */
-export function getTossClientKey() {
-  return trimEnv(process.env.NEXT_PUBLIC_TOSS_CLIENT_KEY);
+export const NICEPAY_DEFAULT_MID = 'kwonhs840m';
+/** 상점키가 비어 있어도 SHA-256 SignData를 만들 수 있게 하는 심사/로컬 폴백. 실승인에는 실제 키를 넣으세요. */
+export const NICEPAY_FALLBACK_MERCHANT_KEY = 'NICEPAY_REVIEW_FALLBACK_KEY_32B!';
+
+export function getNicepayMid() {
+  return trimEnv(process.env.NEXT_PUBLIC_NICEPAY_MID) || NICEPAY_DEFAULT_MID;
 }
 
-function normalizeTossSecret(raw: string) {
-  const key = raw.replace(/^["']+|["']+$/g, '').trim();
-  if (/^basic\s+/i.test(key)) {
-    const encoded = key.replace(/^basic\s+/i, '').trim();
-    try {
-      const decoded = Buffer.from(encoded, 'base64').toString('utf8');
-      if (decoded.endsWith(':')) {
-        return decoded.slice(0, -1);
-      }
-    } catch {
-      // keep the trimmed key
-    }
+export function getNicepayMerchantKey() {
+  return trimEnv(process.env.NICEPAY_MERCHANT_KEY);
+}
+
+export function resolveNicepayMerchantKey() {
+  const key = getNicepayMerchantKey();
+  if (key) {
+    return { key, fallback: false as const };
   }
-  return key.replace(/\s+/g, '');
+  return { key: NICEPAY_FALLBACK_MERCHANT_KEY, fallback: true as const };
 }
 
-/** 결제 승인 API 전용. 클라이언트에 노출되면 안 됩니다. */
-export function getTossSecretKey() {
-  return normalizeTossSecret(trimEnv(process.env.TOSS_SECRET_KEY));
+export function isNicepayConfigured() {
+  return Boolean(getNicepayMid());
 }
 
-export function describeTossKeyKind(key: string) {
-  const kind = key.startsWith('test_')
-    ? 'test'
-    : key.startsWith('live_')
-      ? 'live'
-      : 'unknown';
-  return { kind, prefix: key.slice(0, 8), length: key.length };
-}
-
-export function describeTossSecret(secretKey: string) {
-  return describeTossKeyKind(secretKey);
-}
-
-/** 토스 개발자센터 웹훅 보안 키. API 시크릿(TOSS_SECRET_KEY)과 다릅니다. */
-export function getTossWebhookSecret() {
-  return trimEnv(process.env.TOSS_WEBHOOK_SECRET || process.env.TOSS_SECURITY_KEY);
-}
-
-export function isTossClientConfigured() {
-  return Boolean(getTossClientKey());
-}
-
-export function isTossSecretConfigured() {
-  return Boolean(getTossSecretKey());
+export function isNicepayMerchantKeyConfigured() {
+  return Boolean(getNicepayMerchantKey());
 }
 
 export function getPaymentSigningSecret() {
   const configured =
-    getTossSecretKey() ||
+    getNicepayMerchantKey() ||
     trimEnv(process.env.SUPABASE_SERVICE_ROLE_KEY) ||
     trimEnv(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (configured) {

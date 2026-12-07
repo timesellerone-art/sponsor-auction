@@ -1,6 +1,6 @@
 import { advertiserTotalCharge } from '@/lib/fees';
 import { authRequestInit } from '@/lib/auth-request';
-import { getTossClientKey } from '@/lib/payments/env';
+import { getNicepayMid } from '@/lib/payments/env';
 import { publicSupabasePayload } from '@/lib/supabase/env';
 import type { PreparePaymentResult } from '@/types/payment';
 import type { AuctionItem, BidItem } from '@/types/auction';
@@ -114,7 +114,7 @@ export async function prepareAwardPayment(input: {
       };
     }
 
-    const clientKey = payload.clientKey?.trim() || getTossClientKey() || null;
+    const clientKey = payload.clientKey?.trim() || getNicepayMid() || null;
     return {
       data: {
         ...payload,
@@ -122,7 +122,7 @@ export async function prepareAwardPayment(input: {
         bidId: payload.bidId || input.bid.id,
         bidAmount: payload.bidAmount || input.bid.bidAmount,
         clientKey,
-        demo: !clientKey,
+        demo: Boolean(payload.demo),
         kind: input.kind,
         dealTitle: input.auction.title.trim(),
         counterpartyName:

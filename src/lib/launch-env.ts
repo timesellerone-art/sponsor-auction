@@ -8,8 +8,7 @@ export const PRODUCTION_REQUIRED_ENV_KEYS = [
   'NEXT_PUBLIC_SUPABASE_URL',
   'NEXT_PUBLIC_SUPABASE_ANON_KEY',
   'SUPABASE_SERVICE_ROLE_KEY',
-  'NEXT_PUBLIC_TOSS_CLIENT_KEY',
-  'TOSS_SECRET_KEY',
+  'NEXT_PUBLIC_NICEPAY_MID',
   'NAVER_CLIENT_ID',
   'NAVER_CLIENT_SECRET',
   'SUPABASE_WEBHOOK_SECRET',
@@ -32,41 +31,19 @@ export function isVercelProduction(env: EnvMap = process.env) {
   return env.VERCEL_ENV === 'production';
 }
 
-export function isLiveTossSecret(secret: string) {
-  return secret.startsWith('live_');
-}
+export type ProductionNicepayConfigCode = 'NICEPAY_MID_MISSING';
 
-export function isTestTossSecret(secret: string) {
-  return secret.startsWith('test_');
-}
-
-export function isLiveTossClientKey(key: string) {
-  return key.startsWith('live_');
-}
-
-export function isTestTossClientKey(key: string) {
-  return key.startsWith('test_');
-}
-
-export type ProductionTossLiveKeyCode =
-  | 'TOSS_TEST_KEY_IN_PRODUCTION'
-  | 'TOSS_LIVE_KEY_MISSING';
-
-/** Vercel Production에서 test_/누락 키를 쓰면 실결제를 막습니다. Preview는 허용합니다. */
-export function productionTossLiveKeyError(
+/** Vercel Production에서 MID가 없으면 실결제를 막습니다. 상점키는 폴백 해시가 가능하므로 여기서 강제하지 않습니다. */
+export function productionNicepayConfigError(
   env: EnvMap = process.env,
-  keys: { clientKey?: string; secretKey?: string } = {},
-): ProductionTossLiveKeyCode | null {
+  keys: { mid?: string } = {},
+): ProductionNicepayConfigCode | null {
   if (!isVercelProduction(env)) {
     return null;
   }
-  const clientKey = keys.clientKey?.trim() ?? '';
-  const secretKey = keys.secretKey?.trim() ?? '';
-  if (isTestTossClientKey(clientKey) || isTestTossSecret(secretKey)) {
-    return 'TOSS_TEST_KEY_IN_PRODUCTION';
-  }
-  if (!isLiveTossClientKey(clientKey) || !isLiveTossSecret(secretKey)) {
-    return 'TOSS_LIVE_KEY_MISSING';
+  const mid = keys.mid?.trim() || cleanEnvValue(env.NEXT_PUBLIC_NICEPAY_MID) || 'kwonhs840m';
+  if (!mid) {
+    return 'NICEPAY_MID_MISSING';
   }
   return null;
 }

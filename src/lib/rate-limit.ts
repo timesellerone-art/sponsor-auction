@@ -37,7 +37,11 @@ export function shouldRateLimitPath(pathname: string) {
   if (!pathname.startsWith('/api/')) {
     return false;
   }
-  if (pathname === '/api/notifications/deadline' || pathname === '/api/webhooks/toss') {
+  if (
+    pathname === '/api/notifications/deadline' ||
+    pathname === '/api/webhooks/toss' ||
+    pathname === '/api/payments/nicepay/return'
+  ) {
     return false;
   }
   return (

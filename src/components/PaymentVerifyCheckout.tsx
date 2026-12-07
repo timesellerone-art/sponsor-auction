@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { COMPANY } from '@/lib/company';
+import { NicePayForm, startNicePay } from '@/components/NicePayForm';
 import {
   PAYMENT_VERIFY_AMOUNTS,
   PAYMENT_VERIFY_DEFAULT_AMOUNT,
@@ -13,7 +14,7 @@ import {
 } from '@/lib/payment-verify';
 import { formatPaymentError, formatPaymentToast, parsePaymentError } from '@/lib/payments/errors';
 import { cn, formatWon } from '@/lib/utils';
-import type { TossPaymentsWidgets } from '@tosspayments/tosspayments-sdk';
+import type { NicePayCheckoutPayload } from '@/types/payment';
 
 type PreparedCheckout = {
   orderId: string;
@@ -21,11 +22,11 @@ type PreparedCheckout = {
   orderName: string;
   customerKey: string;
   clientKey: string;
+  nicepay?: NicePayCheckoutPayload;
 };
 
 export function PaymentVerifyCheckout() {
   const titleId = useId();
-  const widgetsRef = useRef<TossPaymentsWidgets | null>(null);
   const [amount, setAmount] = useState<PaymentVerifyAmount>(PAYMENT_VERIFY_DEFAULT_AMOUNT);
   const [checkout, setCheckout] = useState<PreparedCheckout | null>(null);
   const [ready, setReady] = useState(false);
@@ -35,7 +36,6 @@ export function PaymentVerifyCheckout() {
 
   useEffect(() => {
     let cancelled = false;
-    widgetsRef.current = null;
     setReady(false);
     setLoadError(null);
     setCheckout(null);
@@ -50,32 +50,13 @@ export function PaymentVerifyCheckout() {
         const payload = (await response.json().catch(() => null)) as
           | (PreparedCheckout & { error?: string; errorMessage?: string })
           | null;
-        if (!response.ok || !payload?.orderId || !payload.clientKey) {
+        if (!response.ok || !payload?.orderId || !payload.nicepay) {
           throw new Error(payload?.errorMessage || payload?.error || '결제를 준비하지 못했습니다.');
         }
         if (cancelled) {
           return;
         }
         setCheckout(payload);
-
-        const { loadTossPayments } = await import('@tosspayments/tosspayments-sdk');
-        const tossPayments = await loadTossPayments(payload.clientKey);
-        const widgets = tossPayments.widgets({ customerKey: payload.customerKey });
-        await widgets.setAmount({ currency: 'KRW', value: payload.amount });
-        await Promise.all([
-          widgets.renderPaymentMethods({
-            selector: '#payment-verify-method',
-            variantKey: 'DEFAULT',
-          }),
-          widgets.renderAgreement({
-            selector: '#payment-verify-agreement',
-            variantKey: 'AGREEMENT',
-          }),
-        ]);
-        if (cancelled) {
-          return;
-        }
-        widgetsRef.current = widgets;
         setReady(true);
       } catch (error) {
         if (!cancelled) {
@@ -87,24 +68,23 @@ export function PaymentVerifyCheckout() {
     };
 
     void boot();
+    const onClosePay = () => {
+      setBusy(false);
+    };
+    window.addEventListener('nicepay:close', onClosePay);
     return () => {
       cancelled = true;
+      window.removeEventListener('nicepay:close', onClosePay);
     };
   }, [amount]);
 
   const handlePay = async () => {
-    if (!checkout || !widgetsRef.current || busy || !agreeRefund) {
+    if (!checkout?.nicepay || busy || !agreeRefund) {
       return;
     }
     setBusy(true);
     try {
-      const origin = window.location.origin;
-      await widgetsRef.current.requestPayment({
-        orderId: checkout.orderId,
-        orderName: checkout.orderName,
-        successUrl: `${origin}/payment-verify/success`,
-        failUrl: `${origin}/payment-verify/fail`,
-      });
+      await startNicePay('nicepay-verify-form');
     } catch (error) {
       const info = parsePaymentError(error);
       const feedback = formatPaymentToast(info);
@@ -121,7 +101,7 @@ export function PaymentVerifyCheckout() {
         결제 테스트
       </h1>
       <p className="mt-2 text-sm leading-6 text-zinc-600">
-        토스페이먼츠 및 카드사 심사역이 로그인 없이 결제창 호출과 승인 흐름을 확인할 수 있는
+        나이스페이 및 카드사 심사역이 로그인 없이 결제창 호출과 승인 흐름을 확인할 수 있는
         공개 검수 페이지입니다.
       </p>
 
@@ -156,7 +136,7 @@ export function PaymentVerifyCheckout() {
             <span className="font-semibold">서비스 제공 기간:</span> {PAYMENT_VERIFY_SERVICE_PERIOD}
           </p>
           <p className="mt-2">
-            <span className="font-semibold">환불·취소·에스크로:</span> 결제 완료 후 납품 전에는
+            <span className="font-semibold">환불·취소:</span> 결제 완료 후 납품 전에는
             결제 금액 100% 전액 환불을 원칙으로 합니다. 납품 후 구매 확정 전은 검수·하자 여부에
             따라 제한되며, 구매 확정 이후는 원칙적으로 환불 대상이 아닙니다. 환불 승인일로부터
             영업일 3~5일 이내 결제 수단 원복.{' '}
@@ -170,11 +150,15 @@ export function PaymentVerifyCheckout() {
           <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-950" role="alert">
             {loadError}
           </p>
-        ) : (
+        ) : checkout?.nicepay ? (
           <>
-            <div id="payment-verify-method" className="min-h-40 min-w-0" />
-            <div id="payment-verify-agreement" className="min-w-0" />
+            <NicePayForm checkout={checkout.nicepay} formId="nicepay-verify-form" />
+            <p className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm text-zinc-700">
+              결제하기를 누르면 나이스페이 신용카드 결제창이 열립니다.
+            </p>
           </>
+        ) : (
+          <p className="text-sm text-zinc-500">결제 정보를 준비하는 중입니다.</p>
         )}
 
         <label className="flex items-start gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-3 text-sm text-zinc-800">
@@ -196,7 +180,7 @@ export function PaymentVerifyCheckout() {
 
         <button
           type="button"
-          disabled={busy || !ready || !agreeRefund || !checkout}
+          disabled={busy || !ready || !agreeRefund || !checkout?.nicepay}
           onClick={() => {
             void handlePay();
           }}

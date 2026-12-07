@@ -200,7 +200,7 @@ export function BidProposalList({
       <ConfirmModal
         open={Boolean(pendingBid) && !closed}
         title="이 크리에이터를 선정할까요?"
-        description={`"${pendingBid?.creatorName || '크리에이터'}"를 선정하면 사전에 고지된 확정 용역 대금 1건을 토스페이먼츠 에스크로로 예치 결제합니다. 분할·후불·변동 금액 결제가 아닙니다.`}
+        description={`"${pendingBid?.creatorName || '크리에이터'}"를 선정하면 사전에 고지된 확정 용역 대금 1건을 나이스페이 신용카드로 예치 결제합니다. 분할·후불·변동 금액 결제가 아닙니다.`}
         confirmLabel="선정하고 단건 에스크로 결제"
         busyLabel="결제 준비 중..."
         cancelLabel="취소"
@@ -250,7 +250,7 @@ export function BidProposalList({
               <dd className="tabular-nums">{formatWon(holdQuote.advertiserCharge)}</dd>
             </div>
             <p className="pt-1 text-xs leading-5 text-zinc-500">
-              사전 확정 금액 1건에 대한 토스페이먼츠 에스크로 예치 결제입니다.
+              사전 확정 금액 1건에 대한 나이스페이 신용카드 예치 결제입니다.
             </p>
           </dl>
         ) : null}

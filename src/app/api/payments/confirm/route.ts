@@ -1,8 +1,8 @@
 import { rethrowPrerenderError } from '@/lib/prerender-error';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { describeTossSecret, getTossClientKey, getTossSecretKey, isTossSecretConfigured } from '@/lib/payments/env';
-import { productionTossLiveKeyError } from '@/lib/launch-env';
+import { getNicepayMid, isNicepayMerchantKeyConfigured } from '@/lib/payments/env';
+import { productionNicepayConfigError } from '@/lib/launch-env';
 import {
   PAYMENT_INTENT_COOKIE,
   getIntent,
@@ -19,7 +19,7 @@ import { isUuid } from '@/lib/uuid';
 import { canPreparePayment, getPaymentActor } from '@/lib/payments/guard';
 import { finalizeConfirmedPayment } from '@/lib/payments/finalize';
 import { loadPaymentByOrderId, persistPayment } from '@/lib/payments/persist';
-import { confirmTossPayment, isDemoPaymentKey } from '@/lib/payments/toss';
+import { isDemoPaymentKey } from '@/lib/payments/nicepay';
 import { captureException } from '@/lib/monitoring';
 import { paymentDbConfigForRequest } from '@/lib/supabase/payment-config';
 import { hasAuthRole } from '@/types/auth';
@@ -143,24 +143,13 @@ export async function POST(request: Request) {
       supabaseAnonKey: parsed.supabaseAnonKey,
     });
 
-    const tossSecretKind = describeTossSecret(getTossSecretKey()).kind;
-    const liveKeyError = productionTossLiveKeyError(process.env, {
-      clientKey: getTossClientKey(),
-      secretKey: getTossSecretKey(),
-    });
+    const liveKeyError = productionNicepayConfigError(process.env, { mid: getNicepayMid() });
     if (liveKeyError) {
-      console.error('[SponsorAuction] 결제 승인 거부: 운영 라이브 키 아님', {
+      console.error('[SponsorAuction] 결제 승인 거부: 나이스페이 MID 없음', {
         orderId: parsed.orderId,
         liveKeyError,
-        tossSecretKind,
       });
-      return jsonError(
-        503,
-        liveKeyError,
-        liveKeyError === 'TOSS_TEST_KEY_IN_PRODUCTION'
-          ? '운영 환경에는 토스페이먼츠 live_ 키를 등록해야 합니다.'
-          : '운영 환경에 토스페이먼츠 라이브 키가 없습니다.',
-      );
+      return jsonError(503, liveKeyError, '운영 환경에 나이스페이 MID가 없습니다.');
     }
 
     console.info('[SponsorAuction] 결제 승인 요청', {
@@ -169,8 +158,7 @@ export async function POST(request: Request) {
       auctionId: parsed.auctionId,
       bidId: parsed.bidId,
       paymentKeyPrefix: parsed.paymentKey.slice(0, 8),
-      tossSecretConfigured: isTossSecretConfigured(),
-      tossSecretKind,
+      nicepayMerchantConfigured: isNicepayMerchantKeyConfigured(),
       supabase: {
         hasUrl: Boolean(dbConfig.url),
         hasServiceKey: Boolean(dbConfig.serviceKey),
@@ -392,47 +380,12 @@ export async function POST(request: Request) {
       }
     }
 
-    const demoAllowed =
-      !liveKeyError &&
-      !isTossSecretConfigured() &&
-      isDemoPaymentKey(parsed.paymentKey);
-    if (!demoAllowed) {
-      if (!isTossSecretConfigured()) {
-        updateIntent(intent.orderId, { status: 'failed', paymentKey: parsed.paymentKey });
-        console.error('[SponsorAuction] 결제 승인 실패: TOSS_SECRET_KEY 없음', {
-          orderId: parsed.orderId,
-        });
-        await unwindCampaignCredit(creditOrder, '결제 승인 키 없음으로 크레딧 복구');
-        return jsonError(
-          502,
-          'TOSS_SECRET_KEY_MISSING',
-          'TOSS_SECRET_KEY가 없어 결제를 승인할 수 없습니다. Vercel 서버 환경 변수에 시크릿 키를 등록해 주세요.',
-        );
-      }
-
-      const toss = await confirmTossPayment(parsed);
-      if (!toss.ok) {
-        updateIntent(intent.orderId, { status: 'failed', paymentKey: parsed.paymentKey });
-        await persistPayment(intent, 'failed', parsed.paymentKey, dbConfig);
-        const errorCode = toss.errorCode || 'TOSS_CONFIRM_FAILED';
-        const errorMessage =
-          toss.errorMessage || toss.error || '결제 승인에 실패했습니다. 선정은 진행되지 않았습니다.';
-        console.error('[SponsorAuction] Toss confirm API 거절', {
-          orderId: parsed.orderId,
-          amount: parsed.amount,
-          errorCode,
-          errorMessage,
-        });
-        captureException(new Error(errorMessage), {
-          area: 'payment_confirm',
-          errorCode,
-          orderId: parsed.orderId,
-        });
-        await unwindCampaignCredit(creditOrder, '토스 승인 실패로 크레딧 복구');
-        return jsonError(402, errorCode, errorMessage, {
-          httpStatus: toss.httpStatus,
-        });
-      }
+    const alreadyApprovedByNicepay = !isDemoPaymentKey(parsed.paymentKey);
+    const demoAllowed = !liveKeyError && isDemoPaymentKey(parsed.paymentKey);
+    if (!demoAllowed && !alreadyApprovedByNicepay) {
+      updateIntent(intent.orderId, { status: 'failed', paymentKey: parsed.paymentKey });
+      await unwindCampaignCredit(creditOrder, '결제 승인 정보 없음으로 크레딧 복구');
+      return jsonError(402, 'NICEPAY_NOT_APPROVED', '나이스페이 승인이 완료되지 않았습니다.');
     }
 
     const finalized = await finalizeConfirmedPayment(intent, parsed.paymentKey, dbConfig, {

@@ -69,7 +69,7 @@ export function TimeslotMarketplace() {
       </h1>
       <p className="mt-2 max-w-2xl text-sm text-zinc-500">
         크리에이터가 등록한 예상 조회수·단가 광고 상품에 광고주가 제작 신청합니다. 선정 후 금액 1건을
-        토스페이먼츠 에스크로로 결제합니다.
+        나이스페이 신용카드로 결제합니다.
       </p>
 
       {loading ? (

@@ -1,7 +1,8 @@
 import { rethrowPrerenderError } from '@/lib/prerender-error';
 import { randomBytes } from 'crypto';
 import { NextResponse } from 'next/server';
-import { getTossClientKey, isTossClientConfigured } from '@/lib/payments/env';
+import { getNicepayMid } from '@/lib/payments/env';
+import { buildNicePayCheckout } from '@/lib/payments/nicepay';
 import {
   PAYMENT_INTENT_TTL_MS,
   encodeIntentCookie,
@@ -15,6 +16,7 @@ import {
   PAYMENT_VERIFY_PRODUCT_NAME,
   isPaymentVerifyAmount,
 } from '@/lib/payment-verify';
+import { requestAppOrigin } from '@/lib/site-origin';
 
 
 function jsonError(status: number, errorCode: string, errorMessage: string) {
@@ -28,11 +30,11 @@ export async function POST(request: Request) {
     if (!isPaymentVerifyAmount(amount)) {
       return jsonError(400, 'INVALID_AMOUNT', '결제 금액은 100원 또는 1,000원만 선택할 수 있습니다.');
     }
-    if (!isTossClientConfigured()) {
+    if (!getNicepayMid()) {
       return jsonError(
         503,
-        'TOSS_CLIENT_KEY_MISSING',
-        '토스페이먼츠 클라이언트 키가 없어 PG 검수 결제를 시작할 수 없습니다.',
+        'NICEPAY_MID_MISSING',
+        '나이스페이 MID가 없어 PG 검수 결제를 시작할 수 없습니다.',
       );
     }
 
@@ -48,12 +50,22 @@ export async function POST(request: Request) {
     };
     putIntent(intent);
 
+    const nicepay = buildNicePayCheckout({
+      orderId: intent.orderId,
+      amount: intent.amount,
+      goodsName: intent.orderName,
+      buyerName: 'PG검수',
+      returnUrl: `${requestAppOrigin(request)}/api/payments/nicepay/return`,
+    });
+
     const response = NextResponse.json({
       orderId: intent.orderId,
       amount: intent.amount,
       orderName: intent.orderName,
       customerKey: sanitizeCustomerKey(PAYMENT_VERIFY_CUSTOMER_KEY),
-      clientKey: getTossClientKey(),
+      clientKey: nicepay.mid,
+      demo: nicepay.merchantKeyFallback,
+      nicepay,
     });
     response.cookies.set(PAYMENT_VERIFY_COOKIE, encodeIntentCookie(intent), {
       httpOnly: true,

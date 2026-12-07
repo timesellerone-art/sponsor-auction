@@ -114,7 +114,7 @@ export function AdvertiserDashboard() {
     await runAward(bid.id, async () => {
       const prepared = await prepareAwardPayment({ auction, bid, kind: 'campaign' });
       if (prepared.error || !prepared.data) {
-        showToast(prepared.error || '토스페이먼츠 단건 에스크로 결제를 준비하지 못했습니다.');
+        showToast(prepared.error || '나이스페이 단건 결제를 준비하지 못했습니다.');
         return;
       }
       setCheckout(prepared.data);
@@ -184,7 +184,7 @@ export function AdvertiserDashboard() {
       </div>
       <p className="mt-2 max-w-2xl text-sm text-zinc-500">
         진행 중 캠페인, 결제 완료, 지원 현황, 종료된 내역을 나누어 확인할 수 있습니다. 크리에이터
-        선정 후 확정 금액 1건을 토스페이먼츠 에스크로로 결제합니다.
+        선정 후 확정 금액 1건을 나이스페이 신용카드로 결제합니다.
       </p>
 
       <div
@@ -246,8 +246,8 @@ export function AdvertiserDashboard() {
             <section className="mt-6 min-w-0">
               <h2 className="text-base font-bold text-zinc-950">결제 대기 크리에이터 상품</h2>
               <p className="mt-1 text-sm text-zinc-500">
-                선정된 신청에 대해 사전 확정 용역비 + 수수료 15% + 부가세 10%를 토스페이먼츠 단건
-                에스크로로 결제하면 거래가 진행됩니다.
+                선정된 신청에 대해 사전 확정 용역비 + 수수료 15% + 부가세 10%를 나이스페이 단건
+                결제로 완료하면 거래가 진행됩니다.
               </p>
               <ul className="mt-3 flex flex-col gap-3">
                 {awaitingPayDeals.map((deal) => {

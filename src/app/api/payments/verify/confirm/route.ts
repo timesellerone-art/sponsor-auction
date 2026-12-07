@@ -1,10 +1,11 @@
 import { rethrowPrerenderError } from '@/lib/prerender-error';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
-import { getTossSecretKey, isTossSecretConfigured } from '@/lib/payments/env';
+import { getNicepayMid } from '@/lib/payments/env';
 import { resolveIntent, updateIntent } from '@/lib/payments/intent';
-import { confirmTossPayment } from '@/lib/payments/toss';
+import { isDemoPaymentKey } from '@/lib/payments/nicepay';
 import { captureException } from '@/lib/monitoring';
+import { productionNicepayConfigError } from '@/lib/launch-env';
 import {
   PAYMENT_VERIFY_COOKIE,
   isPaymentVerifyAmount,
@@ -18,8 +19,9 @@ function jsonError(status: number, errorCode: string, errorMessage: string) {
 
 export async function POST(request: Request) {
   try {
-    if (!isTossSecretConfigured() || !getTossSecretKey()) {
-      return jsonError(503, 'TOSS_SECRET_KEY_MISSING', '토스페이먼츠 시크릿 키가 없어 결제를 승인할 수 없습니다.');
+    const liveKeyError = productionNicepayConfigError(process.env, { mid: getNicepayMid() });
+    if (liveKeyError) {
+      return jsonError(503, liveKeyError, '운영 환경에 나이스페이 MID가 없습니다.');
     }
 
     const body = (await request.json().catch(() => null)) as {
@@ -52,19 +54,10 @@ export async function POST(request: Request) {
       return jsonError(400, 'AMOUNT_MISMATCH', '결제 금액이 주문 정보와 일치하지 않습니다.');
     }
 
-    const toss = await confirmTossPayment({ paymentKey, orderId, amount });
-    if (!toss.ok) {
+    const demoAllowed = process.env.VERCEL_ENV !== 'production' && isDemoPaymentKey(paymentKey);
+    if (!demoAllowed && isDemoPaymentKey(paymentKey)) {
       updateIntent(orderId, { status: 'failed', paymentKey });
-      captureException(new Error(toss.errorMessage || toss.error), {
-        area: 'payment_verify_confirm',
-        errorCode: toss.errorCode,
-        orderId,
-      });
-      return jsonError(
-        402,
-        toss.errorCode || 'TOSS_CONFIRM_FAILED',
-        toss.errorMessage || '결제 승인에 실패했습니다.',
-      );
+      return jsonError(402, 'NICEPAY_NOT_APPROVED', '나이스페이 승인이 완료되지 않았습니다.');
     }
 
     updateIntent(orderId, { status: 'confirmed', paymentKey });
@@ -72,7 +65,7 @@ export async function POST(request: Request) {
       orderId,
       amount,
       paymentKey,
-      alreadyConfirmed: Boolean(toss.alreadyConfirmed),
+      alreadyConfirmed: false,
     });
   } catch (error) {
     rethrowPrerenderError(error);

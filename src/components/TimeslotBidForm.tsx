@@ -162,7 +162,7 @@ export function TimeslotBidForm({
         <FeeBreakdownCard role="advertiser" amount={bidAmount} />
       </div>
       <p className="mt-3 text-xs leading-5 text-zinc-500">
-        크리에이터가 신청을 선정하면 단가 1건을 토스페이먼츠 에스크로로 결제합니다.
+        크리에이터가 신청을 선정하면 단가 1건을 나이스페이 신용카드로 결제합니다.
       </p>
       {error ? (
         <p className="mt-2 text-sm text-rose-600" role="alert">
