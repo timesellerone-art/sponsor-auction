@@ -8,7 +8,6 @@ export const PRODUCTION_REQUIRED_ENV_KEYS = [
   'NEXT_PUBLIC_SUPABASE_URL',
   'NEXT_PUBLIC_SUPABASE_ANON_KEY',
   'SUPABASE_SERVICE_ROLE_KEY',
-  'NEXT_PUBLIC_NICEPAY_MID',
   'NAVER_CLIENT_ID',
   'NAVER_CLIENT_SECRET',
   'SUPABASE_WEBHOOK_SECRET',
@@ -41,7 +40,7 @@ export function productionNicepayConfigError(
   if (!isVercelProduction(env)) {
     return null;
   }
-  const mid = keys.mid?.trim() || cleanEnvValue(env.NEXT_PUBLIC_NICEPAY_MID) || 'kwonhs840m';
+  const mid = keys.mid?.trim() || cleanEnvValue(env.NEXT_PUBLIC_NICEPAY_MID) || 'nicepay00m';
   if (!mid) {
     return 'NICEPAY_MID_MISSING';
   }

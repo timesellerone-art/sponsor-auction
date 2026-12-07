@@ -14,7 +14,7 @@ describe('payment verify helpers', () => {
     assert.equal(isPaymentVerifyAmount(1000), true);
     assert.equal(isPaymentVerifyAmount(PAYMENT_VERIFY_DEFAULT_AMOUNT), true);
     assert.equal(isPaymentVerifyAmount(1500), false);
-    assert.equal(PAYMENT_VERIFY_PRODUCT_NAME.includes('테스트 결제'), true);
+    assert.equal(PAYMENT_VERIFY_PRODUCT_NAME.includes('용역 결제 테스트'), true);
   });
 
   it('검수 주문번호와 공개 경로만 허용한다', () => {

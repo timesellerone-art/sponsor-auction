@@ -249,7 +249,7 @@ export function formatFeeQuoteKorean(quote: FeeQuote) {
     `플랫폼 수수료 ${formatWonAmount(quote.creatorFee)}를 공제하면 ${formatWonAmount(quote.creatorPayout)}입니다.`,
     `개인 크리에이터는 사업소득 ${WITHHOLDING_PERCENT}% 원천징수 ${formatWonAmount(quote.individualWithholding)}를 추가로 떼면 실수령 ${formatWonAmount(quote.individualNet)}입니다.`,
     `사업자등록번호 검증 크리에이터는 최종 정산액(공급가) ${formatWonAmount(quote.businessSupply)}에 VAT ${VAT_PERCENT}% ${formatWonAmount(quote.businessVat)}를 별도 세금계산서로 발행하고 원천징수는 없습니다.`,
-    `광고주는 같은 확정 지급액에 수수료 ${quote.advertiserRatePercent}% ${formatWonAmount(quote.advertiserFee)}를 합산한 공급가액 ${formatWonAmount(quote.advertiserPayable)}에 부가세 ${VAT_PERCENT}% ${formatWonAmount(quote.advertiserVat)}를 별도 가산해 ${formatWonAmount(quote.advertiserTotal)}를 토스페이먼츠 단건 에스크로로 결제합니다.`,
+    `광고주는 같은 확정 지급액에 플랫폼 이용 수수료 ${quote.advertiserRatePercent}% ${formatWonAmount(quote.advertiserFee)}를 합산한 공급가액 ${formatWonAmount(quote.advertiserPayable)}에 부가세 ${VAT_PERCENT}% ${formatWonAmount(quote.advertiserVat)}를 별도 가산해 ${formatWonAmount(quote.advertiserTotal)}를 나이스페이 신용카드 단건으로 결제합니다.`,
   ].join(' ');
 }
 

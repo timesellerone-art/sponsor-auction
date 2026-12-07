@@ -92,7 +92,7 @@ describe('campaign credit hold', () => {
       amount: quote.amount,
       description: holdDescription,
     });
-    assert.match(releaseFromHold, /예치 해제: 공급가액 1,035,000원\(확정 지급액 900,000\+수수료 135,000\)/);
+    assert.match(releaseFromHold, /용역 결제 대기 해제: 공급가액 1,035,000원\(확정 지급액 900,000\+수수료 135,000\)/);
     assert.match(releaseFromHold, /부가세 103,500원/);
   });
 

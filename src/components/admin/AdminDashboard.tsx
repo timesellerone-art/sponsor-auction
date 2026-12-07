@@ -448,7 +448,7 @@ export function AdminDashboard({
       return;
     }
     const confirmed = window.confirm(
-      `"${slot.title || '제목 없음'}"을 강제 마감할까요? 미선정 제안의 예치 크레딧은 복구됩니다.`,
+      `"${slot.title || '제목 없음'}"을 강제 마감할까요? 미선정 신청의 용역 결제 대기 크레딧은 복구됩니다.`,
     );
     if (!confirmed) {
       return;

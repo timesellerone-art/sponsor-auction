@@ -189,7 +189,7 @@ function AdvertiserSteps() {
             Toss Payments 연동
           </span>
           <ol className="mt-3 space-y-2">
-            {['1. 크리에이터(개인 또는 팀) 선정', '2. 단건 에스크로 결제', '3. 납품 확인·구매 확정'].map(
+            {['1. 크리에이터(개인 또는 팀) 선정', '2. 단건 용역 결제', '3. 납품 확인·구매 확정'].map(
               (step, index) => (
                 <li key={step} className="flex items-center gap-2 text-xs font-medium text-[#1C1917]">
                   <Check

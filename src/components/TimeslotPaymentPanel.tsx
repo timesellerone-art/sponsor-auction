@@ -43,7 +43,7 @@ export function TimeslotPaymentPanel({
 
   return (
     <section className="rounded-2xl border border-clink-peach-strong bg-white p-4 sm:p-6">
-      <h2 className="text-lg font-bold text-zinc-950">최종 단건 에스크로 결제</h2>
+      <h2 className="text-lg font-bold text-zinc-950">최종 단건 결제</h2>
       <p className="mt-1 text-sm text-zinc-500">
         선정된 크리에이터 상품의 사전 확정 용역비에 광고주 수수료 15%와 부가세 10%를 더한 금액
         1건을 나이스페이 신용카드로 결제합니다.

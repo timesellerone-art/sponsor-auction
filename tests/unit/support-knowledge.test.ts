@@ -18,7 +18,10 @@ import {
 describe('클링크 상담 지식', () => {
   it('퀵 질문 4개와 확정 수수료·화면 경로를 포함한다', () => {
     assert.equal(SUPPORT_QUICK_PROMPTS.length, 4);
-    assert.match(SUPPORT_QUICK_PROMPTS[0], /광고 등록/);
+    assert.match(SUPPORT_QUICK_PROMPTS[0], /제작 의뢰 등록/);
+    assert.match(SUPPORT_QUICK_PROMPTS[1], /제작 패키지/);
+    assert.match(SUPPORT_QUICK_PROMPTS[2], /이용요금/);
+    assert.match(SUPPORT_QUICK_PROMPTS[3], /환불·취소 정책/);
     const prompt = buildSupportSystemPrompt();
     assert.match(prompt, /광고주: 확정 지급액의 15%|광고주 15%/);
     assert.match(prompt, /12%/);
@@ -29,7 +32,9 @@ describe('클링크 상담 지식', () => {
     assert.match(prompt, /\+ 캠페인 등록/);
     assert.match(prompt, /마이페이지/);
     assert.match(prompt, /계정 설정/);
-    assert.match(prompt, /캠페인 지원/);
+    assert.match(prompt, /나이스페이/);
+    assert.equal(prompt.includes('에스크로'), false);
+    assert.equal(prompt.includes('예치'), false);
     assert.equal(prompt.includes('타임 경매'), false);
     assert.match(prompt, /개인 또는 팀/);
     assert.match(prompt, /대표 계정/);
@@ -45,6 +50,9 @@ describe('클링크 상담 지식', () => {
     assert.equal(answer.includes('1명'), false);
     assert.equal(isOperatorSupportCase('광고등록방법은?'), false);
     assert.equal(answerSupportLocally('광고등록방법은?')?.escalate, false);
+
+    const pack = matchSupportKnowledge('제작 패키지 이용 방법');
+    assert.match(pack, /제작|캠페인/);
 
     const bid = matchSupportKnowledge('캠페인 지원하는 방법');
     assert.match(bid, /캠페인 지원/);

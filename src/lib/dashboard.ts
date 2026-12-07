@@ -114,7 +114,7 @@ function mockPaymentsFromDeals(auctions: AuctionItem[], bids: BidItem[]): Paymen
     .filter((item): item is PaymentRecord => Boolean(item));
 }
 
-/** 광고주 영역: 본인 캠페인에 대한 결제(크레딧 예치)만 조회합니다. */
+/** 광고주 영역: 본인 캠페인에 대한 결제(용역 결제 대기)만 조회합니다. */
 async function loadAdvertiserPayments(
   auctionIds: string[],
   client?: SponsorAuctionClient | null,
@@ -411,7 +411,7 @@ export async function loadAdvertiserDashboardFromClient(
  * 광고주 영역 조회.
  * - 캠페인: 본인이 등록한 auctions만
  * - 제안: 그 캠페인에 달린 bids만
- * - 결제: 해당 캠페인의 payments.confirmed (크레딧 예치)
+ * - 결제: 해당 캠페인의 payments.confirmed (용역 결제)
  * 크리에이터 정산(payouts)과 관리자 전체 목록은 포함하지 않습니다.
  */
 export async function getAdvertiserDashboard(

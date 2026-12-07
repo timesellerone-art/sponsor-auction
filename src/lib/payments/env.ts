@@ -2,24 +2,36 @@ function trimEnv(value: string | undefined) {
   return value?.trim() || '';
 }
 
-export const NICEPAY_DEFAULT_MID = 'kwonhs840m';
-/** 상점키가 비어 있어도 SHA-256 SignData를 만들 수 있게 하는 심사/로컬 폴백. 실승인에는 실제 키를 넣으세요. */
-export const NICEPAY_FALLBACK_MERCHANT_KEY = 'NICEPAY_REVIEW_FALLBACK_KEY_32B!';
-
-export function getNicepayMid() {
-  return trimEnv(process.env.NEXT_PUBLIC_NICEPAY_MID) || NICEPAY_DEFAULT_MID;
-}
+/** 심사 통과 후 Vercel에 넣을 실가맹점 MID. 상점키가 없으면 결제창에는 쓰지 않습니다. */
+export const NICEPAY_LIVE_MID = 'kwonhs840m';
+/** 나이스페이 공식 웹표준 테스트 MID. MID 미설정·상점키 없음(심사 테스트)일 때 사용합니다. */
+export const NICEPAY_TEST_MID = 'nicepay00m';
+export const NICEPAY_DEFAULT_MID = NICEPAY_TEST_MID;
+/** 나이스페이 공식 웹표준 테스트 상점키. */
+export const NICEPAY_TEST_MERCHANT_KEY =
+  'EYzu8jGGMfqaDEp76gSckuvnaHHu+bC4opsSN6lHv3b2lurNYkVXrZ7Z1AoqQnXI3eLuaUFyoRNC6FkrzVjceg==';
+export const NICEPAY_FALLBACK_MERCHANT_KEY = NICEPAY_TEST_MERCHANT_KEY;
 
 export function getNicepayMerchantKey() {
   return trimEnv(process.env.NICEPAY_MERCHANT_KEY);
 }
 
-export function resolveNicepayMerchantKey() {
+export function getNicepayCheckoutCredentials() {
+  const mid = trimEnv(process.env.NEXT_PUBLIC_NICEPAY_MID);
   const key = getNicepayMerchantKey();
-  if (key) {
-    return { key, fallback: false as const };
+  if (mid && key) {
+    return { mid, key, fallback: false as const };
   }
-  return { key: NICEPAY_FALLBACK_MERCHANT_KEY, fallback: true as const };
+  return { mid: NICEPAY_TEST_MID, key: NICEPAY_TEST_MERCHANT_KEY, fallback: true as const };
+}
+
+export function getNicepayMid() {
+  return getNicepayCheckoutCredentials().mid;
+}
+
+export function resolveNicepayMerchantKey() {
+  const { key, fallback } = getNicepayCheckoutCredentials();
+  return { key, fallback };
 }
 
 export function isNicepayConfigured() {
@@ -28,6 +40,10 @@ export function isNicepayConfigured() {
 
 export function isNicepayMerchantKeyConfigured() {
   return Boolean(getNicepayMerchantKey());
+}
+
+export function isNicepayLiveConfigured() {
+  return !getNicepayCheckoutCredentials().fallback;
 }
 
 export function getPaymentSigningSecret() {

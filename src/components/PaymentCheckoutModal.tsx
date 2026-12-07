@@ -157,7 +157,7 @@ export function PaymentCheckoutModal({
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-zinc-200 px-4 py-3 sm:px-5">
           <div className="min-w-0">
             <h2 id={titleId} className="text-base font-semibold text-zinc-950">
-              단건 에스크로 결제
+              단건 용역 결제
             </h2>
             <p className="mt-0.5 truncate text-xs text-zinc-500">
               {checkout.orderName} · 주문 {checkout.orderId}
@@ -183,8 +183,8 @@ export function PaymentCheckoutModal({
             counterpartyName={checkout.counterpartyName}
           />
           <p className="text-xs text-zinc-500">
-            사전 확정된 단건 용역 대금(공급가액 + 수수료 + 부가세)을 나이스페이 신용카드 결제로
-            예치합니다. 결제 완료 후에만 계약이 확정됩니다.
+            사전 확정된 단건 용역 대금(공급가액 + 수수료 + 부가세)을 나이스페이 신용카드로
+            결제합니다. 결제 완료 후에만 제작 용역 계약이 확정됩니다.
           </p>
           <EscrowNotice />
 

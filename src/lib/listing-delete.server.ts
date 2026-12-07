@@ -117,7 +117,7 @@ export async function deleteCampaignListing(
     }
   }
 
-  const cleaned = await cleanupListingRelations(client, id, '캠페인 삭제로 예치 크레딧 복구');
+  const cleaned = await cleanupListingRelations(client, id, '캠페인 삭제로 용역 결제 대기 크레딧 복구');
   if (!cleaned.ok) {
     return fail(500, cleaned.message, cleaned.code);
   }
@@ -186,7 +186,7 @@ export async function deleteTimeslotListing(
     }
   }
 
-  const cleaned = await cleanupListingRelations(client, id, '크리에이터 상품 삭제로 예치 크레딧 복구');
+  const cleaned = await cleanupListingRelations(client, id, '크리에이터 상품 삭제로 용역 결제 대기 크레딧 복구');
   if (!cleaned.ok) {
     return fail(500, cleaned.message, cleaned.code);
   }

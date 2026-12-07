@@ -97,7 +97,11 @@ export function parseCampaignHoldBidAmount(description?: string | null) {
 }
 
 export function sanitizeLedgerDisplayText(text: string) {
-  return text.replaceAll('낙찰', '확정 지급액');
+  return text
+    .replaceAll('낙찰', '확정 지급액')
+    .replaceAll('에스크로', '용역')
+    .replaceAll('예치금', '결제 대금')
+    .replaceAll('예치', '용역 결제');
 }
 
 export function creditDealKindFromDescription(
@@ -124,7 +128,7 @@ export function campaignHoldLedgerLabel(input: {
   if (input.type !== 'HOLD' && input.type !== 'RELEASE') {
     return `${kind}${sanitizeLedgerDisplayText(input.description?.trim() || '')}`.trim();
   }
-  const prefix = input.type === 'HOLD' ? '예치' : '예치 해제';
+  const prefix = input.type === 'HOLD' ? '용역 결제 대기' : '용역 결제 대기 해제';
   const bid = parseCampaignHoldBidAmount(input.description);
   if (bid != null) {
     const quote = campaignHoldQuote(bid);

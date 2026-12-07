@@ -275,7 +275,7 @@ async function ensureOpenCampaign(client: Client, advertiserId: string, creatorI
         platform: 'youtube_shorts',
         budget: BID_AMOUNT,
         description:
-          'PG 심사용 오픈 캠페인입니다. 크리에이터 지원서를 비교한 뒤 선정하면 사전 확정 금액 단건 에스크로 결제창이 열립니다.',
+          'PG 심사용 오픈 캠페인입니다. 크리에이터 지원서를 비교한 뒤 선정하면 사전 확정 금액 단건 용역 결제창이 열립니다.',
         status: 'active',
         is_blind: false,
         author_id: advertiserId,
@@ -385,7 +385,7 @@ async function ensurePayableTimeslot(client: Client, advertiserId: string, creat
         title: SLOT_PAY_TITLE,
         platform: 'youtube_shorts',
         description:
-          'PG 심사용 결제 대기 상품입니다. 광고주 마이페이지에서 토스페이먼츠 단건 에스크로 결제창을 바로 호출할 수 있습니다.',
+          'PG 심사용 결제 대기 상품입니다. 광고주 마이페이지에서 나이스페이 신용카드 단건 결제창을 바로 호출할 수 있습니다.',
         expected_views: 80_000,
         starting_price: BID_AMOUNT,
         slot_start: futureIso(8, 10),

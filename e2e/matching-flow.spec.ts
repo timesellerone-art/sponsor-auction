@@ -82,7 +82,7 @@ test('광고주 등록 → 크리에이터 지원 → 광고주 선정까지 매
       name: '이 크리에이터를 선정할까요?',
     });
     await expect(confirmDialog).toBeVisible();
-    await confirmDialog.getByRole('button', { name: '선정하고 단건 에스크로 결제' }).click();
+    await confirmDialog.getByRole('button', { name: '선정하고 단건 용역 결제' }).click();
 
     const paymentDialog = page.getByRole('dialog', { name: '안전결제' });
     await expect(paymentDialog).toBeVisible();

@@ -46,7 +46,7 @@ describe('타임슬롯 제안 가능 여부', () => {
 });
 
 describe('크리에이터 상품 결제 시점', () => {
-  it('낙찰 선정만 되면 결제 대기이고, 결제가 끝나면 에스크로로 본다', () => {
+  it('선정만 되면 결제 대기이고, 결제가 끝나면 용역 진행으로 본다', () => {
     const awarded = slot({ status: 'awarded', winnerBidId: 'bid-1', paidAt: null });
     assert.equal(isTimeslotAwaitingPayment(awarded), true);
     assert.equal(isTimeslotEscrowed(awarded), false);

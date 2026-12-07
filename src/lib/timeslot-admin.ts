@@ -12,7 +12,7 @@ export type TimeslotAdminLifecycle =
 export const TIMESLOT_ADMIN_STATUS_LABEL: Record<TimeslotAdminLifecycle, string> = {
   open: '진행 중',
   awaiting_payment: '결제 대기',
-  awarded: '진행 중(예치)',
+  awarded: '진행 중(제작)',
   delivered: '납품',
   confirmed: '구매확정',
   closed: '취소',

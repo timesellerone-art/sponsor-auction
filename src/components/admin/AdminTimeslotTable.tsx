@@ -24,7 +24,7 @@ const FILTERS: { id: TimeslotAdminFilter; label: string }[] = [
   { id: 'all', label: '전체' },
   { id: 'open', label: '진행 중' },
   { id: 'awaiting_payment', label: '결제 대기' },
-  { id: 'awarded', label: '진행 중(예치)' },
+  { id: 'awarded', label: '진행 중(제작)' },
   { id: 'delivered', label: '납품' },
   { id: 'confirmed', label: '구매확정' },
   { id: 'closed', label: '취소' },

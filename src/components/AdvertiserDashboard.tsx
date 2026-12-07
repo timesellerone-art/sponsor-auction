@@ -455,7 +455,7 @@ function PaidCampaignsPanel({ deals }: { deals: AdvertiserDeal[] }) {
                 ? '구매 확정 · 정산 생성됨'
                 : deal.fulfillment?.deliveredAt || deal.fulfillment?.deliveryUrl
                   ? '결과물 납품됨 · 구매 확정 필요'
-                  : '진행 중 · 에스크로 예치 · 크리에이터 납품 대기'}
+                  : '진행 중 · 용역 결제 완료 · 크리에이터 납품 대기'}
             </p>
           ) : null}
           {deal.kind === 'timeslot' &&

@@ -113,8 +113,8 @@ export function FeeBreakdownCard({
           </div>
         </dl>
         <p className="mt-3 rounded-xl bg-white/10 px-3 py-2 text-xs leading-5 text-clink-peach">
-          사전 확정된 용역비에 광고주 수수료 {ADVERTISER_FEE_PERCENT}%와 부가세 {VAT_PERCENT}%를
-          더한 금액을 나이스페이 신용카드 단건 결제로 예치합니다.
+          사전 확정된 용역비에 플랫폼 이용 수수료 {ADVERTISER_FEE_PERCENT}%와 부가세 {VAT_PERCENT}%를
+          더한 금액을 나이스페이 신용카드 단건 결제로 결제합니다.
         </p>
       </section>
     );

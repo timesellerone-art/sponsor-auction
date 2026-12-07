@@ -29,7 +29,7 @@ export function CreditLedgerEntry({ row }: { row: CreditLedgerEntryRow }) {
   const [open, setOpen] = useState(false);
   const dealKind = creditDealKindFromDescription(row.description);
   const typeLabel =
-    row.type === 'HOLD' ? '예치' : row.type === 'RELEASE' ? '예치 해제' : TYPE_LABEL[row.type];
+    row.type === 'HOLD' ? '용역 결제 대기' : row.type === 'RELEASE' ? '용역 결제 대기 해제' : TYPE_LABEL[row.type];
   const breakdown =
     row.type === 'HOLD' || row.type === 'RELEASE'
       ? campaignHoldLedgerLabel({

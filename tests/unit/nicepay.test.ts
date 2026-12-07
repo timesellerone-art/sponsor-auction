@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
-import { NICEPAY_FALLBACK_MERCHANT_KEY } from '../../src/lib/payments/env';
+import {
+  NICEPAY_TEST_MERCHANT_KEY,
+  NICEPAY_TEST_MID,
+} from '../../src/lib/payments/env';
 import {
   buildNicePayCheckout,
   nicepayEdiDate,
@@ -11,7 +14,7 @@ import {
 import { shouldRateLimitPath } from '../../src/lib/rate-limit';
 
 describe('nicepay webstd checkout', () => {
-  it('상점키가 비어도 SHA-256 SignData를 만든다', () => {
+  it('MID 또는 상점키가 없으면 공식 테스트 MID로 SignData를 만든다', () => {
     const env = process.env as Record<string, string | undefined>;
     const previous = {
       NICEPAY_MERCHANT_KEY: env.NICEPAY_MERCHANT_KEY,
@@ -31,9 +34,9 @@ describe('nicepay webstd checkout', () => {
       });
       const ediDate = nicepayEdiDate(now);
       const expected = createHash('sha256')
-        .update(`kwonhs840m1100${ediDate}${NICEPAY_FALLBACK_MERCHANT_KEY}`, 'utf8')
+        .update(`${NICEPAY_TEST_MID}1100${ediDate}${NICEPAY_TEST_MERCHANT_KEY}`, 'utf8')
         .digest('hex');
-      assert.equal(checkout.mid, 'kwonhs840m');
+      assert.equal(checkout.mid, NICEPAY_TEST_MID);
       assert.equal(checkout.moid, 'ord_review_moid_001');
       assert.equal(checkout.amt, '1100');
       assert.equal(checkout.goodsName, '콘텐츠 제작 용역');
@@ -41,7 +44,39 @@ describe('nicepay webstd checkout', () => {
       assert.equal(checkout.payMethod, 'CARD');
       assert.equal(checkout.merchantKeyFallback, true);
       assert.equal(checkout.signData, expected);
-      assert.equal(checkout.signData, nicepaySignData(['kwonhs840m', '1100', ediDate, NICEPAY_FALLBACK_MERCHANT_KEY]));
+      assert.equal(
+        checkout.signData,
+        nicepaySignData([NICEPAY_TEST_MID, '1100', ediDate, NICEPAY_TEST_MERCHANT_KEY]),
+      );
+    } finally {
+      if (previous.NICEPAY_MERCHANT_KEY) env.NICEPAY_MERCHANT_KEY = previous.NICEPAY_MERCHANT_KEY;
+      else delete env.NICEPAY_MERCHANT_KEY;
+      if (previous.NEXT_PUBLIC_NICEPAY_MID) env.NEXT_PUBLIC_NICEPAY_MID = previous.NEXT_PUBLIC_NICEPAY_MID;
+      else delete env.NEXT_PUBLIC_NICEPAY_MID;
+    }
+  });
+
+  it('MID와 상점키가 있으면 실가맹점 값으로 서명한다', () => {
+    const env = process.env as Record<string, string | undefined>;
+    const previous = {
+      NICEPAY_MERCHANT_KEY: env.NICEPAY_MERCHANT_KEY,
+      NEXT_PUBLIC_NICEPAY_MID: env.NEXT_PUBLIC_NICEPAY_MID,
+    };
+    env.NEXT_PUBLIC_NICEPAY_MID = 'kwonhs840m';
+    env.NICEPAY_MERCHANT_KEY = 'live-merchant-key';
+    try {
+      const now = new Date('2026-12-07T01:00:00.000Z');
+      const checkout = buildNicePayCheckout({
+        orderId: 'ord_live_moid_001',
+        amount: 1100,
+        goodsName: '콘텐츠 제작 용역',
+        returnUrl: 'https://www.clinkapp.kr/api/payments/nicepay/return',
+        now,
+      });
+      const ediDate = nicepayEdiDate(now);
+      assert.equal(checkout.mid, 'kwonhs840m');
+      assert.equal(checkout.merchantKeyFallback, false);
+      assert.equal(checkout.signData, nicepaySignData(['kwonhs840m', '1100', ediDate, 'live-merchant-key']));
     } finally {
       if (previous.NICEPAY_MERCHANT_KEY) env.NICEPAY_MERCHANT_KEY = previous.NICEPAY_MERCHANT_KEY;
       else delete env.NICEPAY_MERCHANT_KEY;
@@ -56,7 +91,7 @@ describe('nicepay webstd checkout', () => {
       AuthResultMsg: '인증 성공',
       AuthToken: 'token-1',
       TxTid: 'nictest00m01012612070000000001',
-      MID: 'kwonhs840m',
+      MID: NICEPAY_TEST_MID,
       Amt: '1100',
       Moid: 'ord_review_moid_001',
       NextAppURL: 'https://webapi.nicepay.co.kr/webapi/pay/approve',

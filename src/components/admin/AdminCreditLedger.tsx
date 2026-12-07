@@ -114,7 +114,7 @@ export function AdminCreditLedger() {
     <div className="rounded-2xl border border-zinc-200 bg-white p-4">
       <h2 className="text-base font-bold text-zinc-950">크레딧 원장</h2>
       <p className="mt-1 text-sm text-zinc-500">
-        이메일 또는 회원 ID로 최근 100건을 보고, 오픈 캠페인·크리에이터 상품 예치·환불을 포함해
+        이메일 또는 회원 ID로 최근 100건을 보고, 오픈 캠페인·크리에이터 상품 용역 결제 대기·환불을 포함해
         환불·지급·차감을 원장에 남깁니다.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -178,9 +178,9 @@ export function AdminCreditLedger() {
             row.type === 'CHARGE'
               ? '충전'
               : row.type === 'HOLD'
-                ? '예치'
+                ? '용역 결제 대기'
                 : row.type === 'RELEASE'
-                  ? '예치 해제'
+                  ? '용역 결제 대기 해제'
                   : '환불';
           return (
             <li key={row.id} className="rounded-2xl border border-zinc-200 p-3">

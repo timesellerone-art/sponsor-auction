@@ -11,7 +11,7 @@ import { awardTimeSlotBid, getTimeSlotById, listTimeSlotBids } from '@/lib/times
 import { isUuid } from '@/lib/uuid';
 import type { TimeSlotItem } from '@/types/timeslot';
 
-const ORDER_NAME = '크리에이터 상품 크레딧 예치';
+const ORDER_NAME = '크리에이터 상품 용역 결제';
 
 export type TimeslotSelectionResult =
   | { ok: true; data: TimeSlotItem }

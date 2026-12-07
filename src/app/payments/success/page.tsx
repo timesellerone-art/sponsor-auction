@@ -225,7 +225,7 @@ function PaymentSuccessContent() {
           userId: user?.id,
           type: 'payment_complete',
           title: '결제 완료',
-          body: `"${auction.title}" 단건 에스크로 결제가 승인되었습니다. ${formatWon(confirmPayload.amount)}`,
+          body: `"${auction.title}" 단건 용역 결제가 승인되었습니다. ${formatWon(confirmPayload.amount)}`,
           href: '/my',
           toast: false,
         });

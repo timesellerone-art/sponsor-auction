@@ -362,7 +362,7 @@ export function AiSupportWidget() {
                 maxLength={SUPPORT_MESSAGE_MAX_LENGTH}
                 onChange={(event) => setDraft(event.target.value)}
                 rows={2}
-                placeholder="예: 250만 원 제안하면 얼마 받나요?"
+                placeholder="예: 숏폼 1편 제작 기간과 수정 횟수는 어떻게 되나요?"
                 className="min-h-11 flex-1 resize-none rounded-2xl border border-orange-100 bg-white px-3 py-2 text-sm outline-none focus:border-[#EA580C]"
               />
               <button

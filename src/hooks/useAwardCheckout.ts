@@ -38,7 +38,7 @@ export function useAwardCheckout() {
           showToast(mocked.error ?? '선정하지 못했습니다.');
           return null;
         }
-        showToast('크레딧에서 예치하고 선정했습니다.', 'success');
+        showToast('크레딧으로 용역 결제하고 선정했습니다.', 'success');
         window.dispatchEvent(new Event('auctions:changed'));
         return asAwarded(mocked.data, bid.id);
       }
@@ -69,7 +69,7 @@ export function useAwardCheckout() {
 
       if (body?.data?.winnerBidId === bid.id || body?.data?.status === 'closed' || body?.data?.status === 'completed') {
         const awarded = asAwarded(body.data ?? current, bid.id);
-        showToast('크레딧에서 예치하고 선정했습니다.', 'success');
+        showToast('크레딧으로 용역 결제하고 선정했습니다.', 'success');
         window.dispatchEvent(new Event('auctions:changed'));
         return awarded;
       }
@@ -79,7 +79,7 @@ export function useAwardCheckout() {
         return null;
       }
 
-      showToast('크레딧에서 예치하고 선정했습니다.', 'success');
+      showToast('크레딧으로 용역 결제하고 선정했습니다.', 'success');
       window.dispatchEvent(new Event('auctions:changed'));
       return asAwarded(body.data, bid.id);
     } catch (error) {
